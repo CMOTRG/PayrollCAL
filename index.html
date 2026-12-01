@@ -3473,9 +3473,10 @@ const BranchSales = {
   thMonth(m){ const [y,mm]=m.split('-'); return ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+mm-1]+' '+y; },
   // แปลงค่าเซลล์วันที่ -> 'YYYY-MM-DD' (รองรับเลข serial ของ Excel และข้อความ d/m/yyyy, ปี พ.ศ. แปลงเป็น ค.ศ.)
   toDate(v){
-    if (typeof v==='number' && v>20000 && v<80000){
+    if (typeof v==='number' && v>20000 && v<300000){
       const d=XLSX.SSF.parse_date_code(v); if (!d) return null;
-      return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+      const y = d.y>2400 ? d.y-543 : d.y;   // บางสาขากรอกวันที่เป็นปี พ.ศ. (เช่น 1/9/2569) -> แปลงเป็น ค.ศ.
+      return `${y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
     }
     if (typeof v==='string'){
       const m=v.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if (!m) return null;
