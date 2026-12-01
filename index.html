@@ -855,7 +855,6 @@ const U = {
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 let CURRENT_USER = null;
 let CURRENT_ROLE = null;   // 'staff' | 'pharmacist' | 'admin'
-let MY_BRANCH = '';        // สาขาประจำ (profiles.branch ที่แอดมินตั้ง) — ใช้ล็อกกราฟยอดขายให้เห็นเฉพาะสาขาตัวเอง
 let ACCESS_LEVEL = '';   // สิทธิ์พิเศษซ้อนบนตำแหน่งงาน: '' | 'hr' | 'admin' (profiles.access_level)
 let IS_ADMIN = false;     // แอดมิน = access_level 'admin' หรือบัญชีเก่าที่ role = 'admin'
 let IS_HR = false;        // HR หรือแอดมิน — เห็นหน้าสรุปวันลาและโน้ต
@@ -1143,6 +1142,7 @@ const Tiers = {
       try{
         await this.saveHome(e.target.value);
         U.toast(e.target.value ? `ตั้งสาขาประจำเป็นสาขา ${e.target.value} แล้ว` : 'ล้างสาขาประจำแล้ว','ok');
+        BranchSales.loadChart();
         Daily.recalcAll(); Daily.render();
         App.applyPharmTypeVisibility();
       }catch(err){
@@ -3352,8 +3352,6 @@ const App = {
     }
 
     CURRENT_ROLE = profile?.role || 'staff';
-    // อ่านสาขาประจำแยก query — ถ้าคอลัมน์/สิทธิ์ยังไม่พร้อมก็ไม่ทำให้ล็อกอินพัง
-    try{ const { data: br } = await sb.from('profiles').select('branch').eq('id', CURRENT_USER.id).maybeSingle(); MY_BRANCH = String(br?.branch||''); }catch(_){ MY_BRANCH=''; }
     ACCESS_LEVEL = profile?.access_level || '';
     IS_ADMIN = CURRENT_ROLE === 'admin' || ACCESS_LEVEL === 'admin';
     IS_HR = IS_ADMIN || ACCESS_LEVEL === 'hr';
@@ -3605,12 +3603,14 @@ const BranchSales = {
     const sel=U.$('bs_chartBranch');
     if (IS_ADMIN){ sel.disabled=false; return true; }
     sel.disabled=true;
-    if (!MY_BRANCH || MY_BRANCH==='mobile'){ sel.value=''; return false; }
-    sel.value=MY_BRANCH; return true;
+    // ใช้ "สาขาประจำของฉัน" ที่เภสัชกรตั้งในแท็บ ตั้งค่าคอมมิชชั่น (Tiers.home)
+    const home=String(Tiers.home||'');
+    if (!home || home==='mobile'){ sel.value=''; return false; }
+    sel.value=home; return true;
   },
   async loadChart(){
     const box=U.$('bs_chart');
-    if (!this.lockChartBranch()){ U.$('bs_chartHint').textContent=''; box.innerHTML='<p class="hint">บัญชีนี้ยังไม่ได้กำหนดสาขาประจำ — ติดต่อแอดมินให้ตั้งสาขาก่อนจึงจะดูกราฟได้</p>'; return; }
+    if (!this.lockChartBranch()){ U.$('bs_chartHint').textContent=''; box.innerHTML='<p class="hint">ยังไม่ได้ตั้งสาขาประจำ — ไปที่แท็บ "ตั้งค่าคอมมิชชั่น" แล้วเลือก "สาขาประจำของฉัน" ก่อนจึงจะดูกราฟได้</p>'; return; }
     const branch=U.$('bs_chartBranch').value, year=U.$('bs_chartYear').value;
     U.$('bs_chartHint').textContent = branch ? `— สาขา ${branch} · ปี ${year}` : '';
     if (!branch){ box.innerHTML='<p class="hint">เลือกสาขาเพื่อดูกราฟ</p>'; return; }
