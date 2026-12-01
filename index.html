@@ -611,7 +611,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
       </div>
       <div class="tbl-scroll">
         <table>
-          <thead><tr><th>สาขา</th><th>จำนวนวัน</th><th>ยอดขายรวม</th><th>ยอดขายเฉลี่ย/วัน</th><th>จำนวนเคสรวม</th><th>เคสเฉลี่ย/วัน</th><th>ผู้ส่ง</th><th>ส่งเมื่อ</th><th></th></tr></thead>
+          <thead><tr><th>สาขา</th><th>จำนวนวัน</th><th>ยอดขายเฉลี่ย/วัน</th><th>เคสเฉลี่ย/วัน</th><th>ผู้ส่ง</th><th>ส่งเมื่อ</th><th></th></tr></thead>
           <tbody id="bs_adminRows"></tbody>
         </table>
       </div>
@@ -3546,20 +3546,19 @@ const BranchSales = {
     if (!IS_ADMIN) return;
     const month=U.$('bs_adminMonth').value; U.$('bs_adminDetail').innerHTML='';
     const { data, error }=await sb.from(this.TABLE).select('*').eq('month',month);
-    if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="9" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
+    if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="7" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
     this.rows=data||[];
     const by=Object.fromEntries(this.rows.map(r=>[String(r.branch),r]));
     const tot={s:0,c:0,n:0};
     const body=CONFIG.BRANCHES.map(b=>{
       const r=by[String(b)];
-      if (!r) return `<tr><td>สาขา ${b}</td><td colspan="8" class="hint">ยังไม่ส่ง</td></tr>`;
+      if (!r) return `<tr><td>สาขา ${b}</td><td colspan="6" class="hint">ยังไม่ส่ง</td></tr>`;
       tot.s+=+r.total_sales; tot.c+=+r.total_cases; tot.n++;
-      return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.total_sales)}</td><td>${this.fmt(r.avg_sales,2)}</td>
-        <td>${this.fmt(r.total_cases)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
+      return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.avg_sales,2)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
         <td>${new Date(r.uploaded_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td>
         <td><button class="btn small secondary" data-bs-view="${b}">ดูรายวัน</button></td></tr>`;
     }).join('');
-    U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา</td><td></td><td>${this.fmt(tot.s)}</td><td></td><td>${this.fmt(tot.c)}</td><td colspan="4"></td></tr>`;
+    U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา</td><td colspan="6"></td></tr>`;
   },
   bind(){
     const now=new Date(); const cur=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
