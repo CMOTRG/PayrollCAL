@@ -603,6 +603,18 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
     </div>
     <div id="bs_preview"></div>
 
+    <div style="margin-top:24px">
+      <h3>กราฟยอดขายเฉลี่ยรายเดือน (ทั้งปี) <span class="hint" id="bs_chartHint"></span></h3>
+      <div class="row">
+        <select id="bs_chartBranch" class="role-select"></select>
+        <select id="bs_chartYear" class="role-select"></select>
+        <select id="bs_chartMetric" class="role-select">
+          <option value="sales">ยอดขายเฉลี่ย/วัน</option><option value="cases">เคสเฉลี่ย/วัน</option><option value="perbill">ยอดขาย/บิล</option>
+        </select>
+      </div>
+      <div id="bs_chart" style="width:100%;overflow-x:auto"></div>
+    </div>
+
     <div class="admin-only" style="margin-top:24px">
       <h3>สรุปยอดขายทุกสาขา (แอดมิน)</h3>
       <div class="row">
@@ -611,7 +623,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
       </div>
       <div class="tbl-scroll">
         <table>
-          <thead><tr><th>สาขา</th><th>จำนวนวัน</th><th>ยอดขายเฉลี่ย/วัน</th><th>เคสเฉลี่ย/วัน</th><th>ผู้ส่ง</th><th>ส่งเมื่อ</th><th></th></tr></thead>
+          <thead><tr><th>สาขา</th><th>จำนวนวัน</th><th>ยอดขายเฉลี่ย/วัน</th><th>เคสเฉลี่ย/วัน</th><th>ยอดขาย/บิล</th><th>ผู้ส่ง</th><th>ส่งเมื่อ</th><th></th></tr></thead>
           <tbody id="bs_adminRows"></tbody>
         </table>
       </div>
@@ -3507,6 +3519,7 @@ const BranchSales = {
       <div><div class="hint">ยอดขายเฉลี่ย/วัน</div><b>${this.fmt(p.avg_sales,2)}</b></div>
       <div><div class="hint">จำนวนเคสทั้งเดือน</div><b>${this.fmt(p.total_cases)}</b></div>
       <div><div class="hint">เคสเฉลี่ย/วัน</div><b>${this.fmt(p.avg_cases,1)}</b></div>
+      <div><div class="hint">ยอดขาย/บิล</div><b>${+p.total_cases?this.fmt(p.total_sales/p.total_cases,2):'-'}</b></div>
       <div><div class="hint">จำนวนวันที่มียอด</div><b>${p.day_count}</b></div></div>
     <div class="tbl-scroll"><table><thead><tr><th>วันที่</th><th>ยอดขาย</th><th>จำนวนเคส</th><th>บาท/เคส</th></tr></thead><tbody>
     ${p.days.map(d=>`<tr><td>${d.date.split('-').reverse().join('/')}</td><td>${this.fmt(d.sales)}</td><td>${this.fmt(d.cases)}</td><td>${d.cases?this.fmt(d.sales/d.cases,0):'-'}</td></tr>`).join('')}
@@ -3541,24 +3554,25 @@ const BranchSales = {
     U.$('bs_file').value=''; this.parsed=null; U.$('bs_sendBtn').disabled=true;
     U.$('bs_preview').innerHTML='<p class="hint">✅ ส่งเรียบร้อย</p>';
     if (IS_ADMIN && U.$('bs_adminMonth').value===month) this.loadAdmin();
+    U.$('bs_chartBranch').value=branch; U.$('bs_chartYear').value=month.slice(0,4); this.loadChart();
   },
   async loadAdmin(){
     if (!IS_ADMIN) return;
     const month=U.$('bs_adminMonth').value; U.$('bs_adminDetail').innerHTML='';
     const { data, error }=await sb.from(this.TABLE).select('*').eq('month',month);
-    if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="7" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
+    if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="8" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
     this.rows=data||[];
     const by=Object.fromEntries(this.rows.map(r=>[String(r.branch),r]));
     const tot={s:0,c:0,n:0};
     const body=CONFIG.BRANCHES.map(b=>{
       const r=by[String(b)];
-      if (!r) return `<tr><td>สาขา ${b}</td><td colspan="6" class="hint">ยังไม่ส่ง</td></tr>`;
+      if (!r) return `<tr><td>สาขา ${b}</td><td colspan="7" class="hint">ยังไม่ส่ง</td></tr>`;
       tot.s+=+r.total_sales; tot.c+=+r.total_cases; tot.n++;
-      return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.avg_sales,2)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
+      return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.avg_sales,2)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${+r.total_cases?this.fmt(r.total_sales/r.total_cases,2):'-'}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
         <td>${new Date(r.uploaded_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td>
         <td><button class="btn small secondary" data-bs-view="${b}">ดูรายวัน</button></td></tr>`;
     }).join('');
-    U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา</td><td colspan="6"></td></tr>`;
+    U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา${tot.c?` · ยอดขาย/บิลรวม ${this.fmt(tot.s/tot.c,2)}`:''}</td><td colspan="7"></td></tr>`;
   },
   bind(){
     const now=new Date(); const cur=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -3571,13 +3585,71 @@ const BranchSales = {
     U.$('bs_sendBtn').onclick=()=>this.send();
     U.$('bs_adminMonth').onchange=()=>this.loadAdmin();
     U.$('bs_reloadBtn').onclick=()=>this.loadAdmin();
+    this.bindChart();
     U.$('bs_adminRows').addEventListener('click',e=>{
       const b=e.target.closest('[data-bs-view]'); if (!b) return;
       const r=this.rows.find(x=>String(x.branch)===b.dataset.bsView); if (!r) return;
       U.$('bs_adminDetail').innerHTML=`<h4 style="margin:16px 0 0">สาขา ${r.branch} — ${this.thMonth(r.month)} <span class="hint">(${Notes.esc(r.file_name||'')})</span></h4>`+this.summaryHtml({...r, days:r.days||[]});
     });
   },
-  ensureLoaded(){ if (IS_ADMIN) this.loadAdmin(); }
+  ensureLoaded(){ if (IS_ADMIN) this.loadAdmin(); this.loadChart(); },
+
+  /* ---- กราฟเส้นทั้งปี: จุดละ 1 เดือน = ค่าเฉลี่ยของเดือนนั้น, เลือกปี ค.ศ. ----
+   * เภสัชกรเห็นเฉพาะข้อมูลที่ตัวเองส่ง (RLS), แอดมินเลือกได้ทุกสาขา */
+  MONTHS:['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],
+  async loadChart(){
+    const box=U.$('bs_chart'), branch=U.$('bs_chartBranch').value, year=U.$('bs_chartYear').value;
+    U.$('bs_chartHint').textContent = branch ? `— สาขา ${branch} · ปี ${year}` : '';
+    if (!branch){ box.innerHTML='<p class="hint">เลือกสาขาเพื่อดูกราฟ</p>'; return; }
+    const { data, error }=await sb.from(this.TABLE).select('month,avg_sales,avg_cases,total_sales,total_cases')
+      .eq('branch',branch).gte('month',`${year}-01`).lte('month',`${year}-12`);
+    if (error){ box.innerHTML=`<p class="hint">โหลดกราฟไม่สำเร็จ: ${Notes.esc(error.message)}</p>`; return; }
+    if (!(data||[]).length){ box.innerHTML=`<p class="hint">ยังไม่มีข้อมูลของสาขา ${branch} ปี ${year}</p>`; return; }
+    this.chartRows=data; this.drawChart();
+  },
+  drawChart(){
+    const box=U.$('bs_chart'), rows=this.chartRows||[]; if (!rows.length) return;
+    const metric=U.$('bs_chartMetric').value;
+    const val=r=> metric==='cases'? +r.avg_cases : metric==='perbill' ? (+r.total_cases? r.total_sales/r.total_cases : 0) : +r.avg_sales;
+    const label={sales:'ยอดขายเฉลี่ย/วัน (บาท)',cases:'เคสเฉลี่ย/วัน',perbill:'ยอดขาย/บิล (บาท)'}[metric];
+    const dec=metric==='sales'?0:metric==='cases'?1:2;
+    const pts=Array(12).fill(null); rows.forEach(r=>{ pts[+r.month.slice(5,7)-1]=val(r); });
+    const W=720, H=300, L=64, R=16, T=20, B=40;
+    const vs=pts.filter(v=>v!=null), max=Math.max(...vs)*1.1||1, avg=vs.reduce((a,b)=>a+b,0)/vs.length;
+    const x=i=> L + i*(W-L-R)/11, y=v=> T + (H-T-B)*(1-v/max);
+    let g='';
+    for(let k=0;k<=4;k++){ const v=max*k/4, yy=y(v);
+      g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e5e7eb"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6b7280">${this.fmt(v,0)}</text>`; }
+    this.MONTHS.forEach((m,i)=>{ g+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#6b7280">${m}</text>`; });
+    // เส้นต่อเฉพาะเดือนที่ติดกัน — เดือนที่ยังไม่ส่งเว้นว่าง
+    let segs=[], cur=[];
+    pts.forEach((v,i)=>{ if(v==null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push(`${x(i)},${y(v)}`); }); if(cur.length) segs.push(cur);
+    const lines=segs.map(sg=>`<polyline points="${sg.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2"/>`).join('');
+    const dots=pts.map((v,i)=> v==null?'' : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#4f46e5"><title>${this.MONTHS[i]} ${U.$('bs_chartYear').value}: ${this.fmt(v,dec)}</title></circle>
+      <text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="10" fill="#374151">${this.fmt(v,dec)}</text>`).join('');
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:inherit;max-width:none">
+      ${g}
+      <line x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}" stroke="#f59e0b" stroke-dasharray="5 4"/>
+      <text x="${W-R}" y="${y(avg)+14}" text-anchor="end" font-size="11" fill="#b45309">เฉลี่ยทั้งปี ${this.fmt(avg,dec)}</text>
+      ${lines}${dots}
+      <text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#6b7280">เดือน · ${label}</text>
+    </svg>`;
+  },
+  bindChart(){
+    const opts=CONFIG.BRANCHES.map(b=>`<option value="${b}">สาขา ${b}</option>`).join('');
+    U.$('bs_chartBranch').innerHTML='<option value="">-- เลือกสาขา --</option>'+opts;
+    const yNow=new Date().getFullYear();   // ปี ค.ศ.
+    U.$('bs_chartYear').innerHTML=[0,1,2,3].map(k=>`<option value="${yNow-k}">${yNow-k}</option>`).join('');
+    U.$('bs_chartYear').value=U.$('bs_month').value.slice(0,4)||yNow;
+    U.$('bs_chartBranch').onchange=()=>this.loadChart();
+    U.$('bs_chartYear').onchange=()=>this.loadChart();
+    U.$('bs_chartMetric').onchange=()=>this.drawChart();
+    // เภสัชกร: เลือกสาขาที่ส่งไฟล์ -> กราฟเปลี่ยนตามอัตโนมัติ
+    U.$('bs_branch').addEventListener('change',()=>{ if (U.$('bs_branch').value){ U.$('bs_chartBranch').value=U.$('bs_branch').value; this.loadChart(); } });
+    // แอดมิน: กด "ดูรายวัน" -> กราฟของสาขานั้นด้วย
+    U.$('bs_adminRows').addEventListener('click',e=>{ const b=e.target.closest('[data-bs-view]'); if (!b) return;
+      U.$('bs_chartBranch').value=b.dataset.bsView; U.$('bs_chartYear').value=U.$('bs_adminMonth').value.slice(0,4); this.loadChart(); });
+  }
 };
 
 /* ---------- [15] INIT -------------------------------------------- */
