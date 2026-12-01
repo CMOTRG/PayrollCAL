@@ -269,6 +269,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
       <button data-tab="leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>วันลา/วันหยุด</button>
       <button data-tab="leaveadmin" class="hr-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h8M8 18h5"/></svg>สรุปวันลา</button>
       <button data-tab="notes" class="hr-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>โน้ต HR</button>
+      <button data-tab="bsales" class="bsales-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>ส่งยอดขายสาขา</button>
       <button data-tab="admin"  class="admin-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>ผู้ดูแลระบบ</button>
     </div>
 
@@ -587,6 +588,34 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
         <thead><tr><th>วันที่</th><th>เรื่องของ</th><th style="text-align:left">โน้ต</th><th>ผู้บันทึก</th><th></th></tr></thead>
         <tbody id="nt_body_rows"></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- ---------- TAB: BRANCH MONTHLY SALES ---------- -->
+  <section id="tab-bsales" class="tab card hide">
+    <h3>ส่งไฟล์ยอดขายรายเดือนของสาขา <span class="hint">(เฉพาะเภสัชกร)</span></h3>
+    <p class="hint">เลือกสาขา + เดือน แล้วแนบไฟล์ Excel (คอลัมน์ A = วันที่, B = ยอดขาย, C = จำนวนเคส) ระบบจะหาแถวของเดือนที่เลือกจากทุกแผ่นงานให้เอง ตรวจตัวเลขก่อนกด "ส่งให้แอดมิน" — ส่งซ้ำเดือนเดิมจะแทนที่ของเดิม</p>
+    <div class="row">
+      <select id="bs_branch" class="role-select"></select>
+      <input type="month" id="bs_month" class="btn small">
+      <input type="file" id="bs_file" accept=".xlsx,.xls">
+      <button class="btn small" id="bs_sendBtn" type="button" disabled>ส่งให้แอดมิน</button>
+    </div>
+    <div id="bs_preview"></div>
+
+    <div class="admin-only" style="margin-top:24px">
+      <h3>สรุปยอดขายทุกสาขา (แอดมิน)</h3>
+      <div class="row">
+        <input type="month" id="bs_adminMonth" class="btn small">
+        <button class="btn small secondary" id="bs_reloadBtn" type="button">โหลดใหม่</button>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>สาขา</th><th>จำนวนวัน</th><th>ยอดขายรวม</th><th>ยอดขายเฉลี่ย/วัน</th><th>จำนวนเคสรวม</th><th>เคสเฉลี่ย/วัน</th><th>ผู้ส่ง</th><th>ส่งเมื่อ</th><th></th></tr></thead>
+          <tbody id="bs_adminRows"></tbody>
+        </table>
+      </div>
+      <div id="bs_adminDetail"></div>
     </div>
   </section>
 
@@ -3353,6 +3382,7 @@ const App = {
     U.$$('.pharm-strict').forEach(el => el.classList.toggle('hide', !(role==='pharmacist'||role==='admin')));
     // sales-only: ตารางยอดขายรายวัน ใช้ร่วมกันได้ทั้งเภสัชกรและพนักงาน/ผู้ช่วย (admin เห็นเพื่อพรีวิว)
     U.$$('.sales-only').forEach(el => el.classList.toggle('hide', !(role==='pharmacist'||role==='staff'||role==='admin')));
+    U.$$('.bsales-only').forEach(el => el.classList.toggle('hide', !(role==='pharmacist'||IS_ADMIN)));
     U.$$('.self-name-only').forEach(el => el.classList.toggle('hide', !(role==='staff'||role==='pharmacist')));
   },
   // pmobile-only: คอลัมน์ "สาขา" ในตารางยอดขายรายวัน — เฉพาะเภสัชกรที่ตั้งประเภทตัวเองเป็น "โมบาย" เท่านั้น
@@ -3394,6 +3424,7 @@ const App = {
     U.$(`tab-${name}`)?.classList.remove('hide');
     if (name === 'leaveadmin') AdminLeave.ensureLoaded();
     if (name === 'notes') Notes.ensureLoaded();
+    if (name === 'bsales') BranchSales.ensureLoaded();
     try{ localStorage.setItem('lastTab', name); }catch(_){}
   },
   // จำแท็บล่าสุดที่เปิดไว้ (localStorage) กันปัญหารีเฟรชแล้วกระโดดกลับไปแท็บแรกของ role ทุกครั้ง
@@ -3432,6 +3463,123 @@ Daily.summary();
 }
 };
 
+/* ---------- [14b] BRANCH MONTHLY SALES ---------------------------
+ * พนักงาน/เภสัชกร ส่งไฟล์ยอดขายรายเดือนของสาขา -> ตาราง branch_sales (1 แถวต่อ สาขา+เดือน)
+ * แอดมินเห็นสรุปทุกสาขา (RLS: เจ้าของอ่าน/เขียนแถวตัวเอง, แอดมินอ่านได้ทุกแถว — ดู SQL ที่ให้ไว้)
+ * ------------------------------------------------------------------*/
+const BranchSales = {
+  TABLE:'branch_sales', parsed:null, rows:[],
+  fmt(n,d=0){ return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d}); },
+  thMonth(m){ const [y,mm]=m.split('-'); return ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+mm-1]+' '+y; },
+  // แปลงค่าเซลล์วันที่ -> 'YYYY-MM-DD' (รองรับเลข serial ของ Excel และข้อความ d/m/yyyy, ปี พ.ศ. แปลงเป็น ค.ศ.)
+  toDate(v){
+    if (typeof v==='number' && v>20000 && v<80000){
+      const d=XLSX.SSF.parse_date_code(v); if (!d) return null;
+      return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+    }
+    if (typeof v==='string'){
+      const m=v.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if (!m) return null;
+      let y=+m[3]; if (y<100) y+=2500; if (y>2400) y-=543;
+      return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    }
+    return null;
+  },
+  parse(wb, month){
+    const byDate={};
+    wb.SheetNames.forEach(name=>{
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
+      rows.forEach(r=>{
+        const date=this.toDate(r[0]); if (!date || !date.startsWith(month)) return;
+        const sales=U.num(r[1]), cases=U.num(r[2]);
+        if (!(sales>0)) return;
+        byDate[date]={date, sales, cases};   // วันซ้ำในหลายแผ่นงาน -> ใช้ค่าล่าสุด
+      });
+    });
+    const days=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
+    const total_sales=days.reduce((s,d)=>s+d.sales,0), total_cases=days.reduce((s,d)=>s+d.cases,0), n=days.length;
+    return { days, day_count:n, total_sales, total_cases,
+      avg_sales: n? total_sales/n : 0, avg_cases: n? total_cases/n : 0 };
+  },
+  summaryHtml(p){
+    return `<div class="row" style="gap:18px;flex-wrap:wrap;margin:12px 0">
+      <div><div class="hint">ยอดขายรวม</div><b>${this.fmt(p.total_sales)}</b></div>
+      <div><div class="hint">ยอดขายเฉลี่ย/วัน</div><b>${this.fmt(p.avg_sales,2)}</b></div>
+      <div><div class="hint">จำนวนเคสทั้งเดือน</div><b>${this.fmt(p.total_cases)}</b></div>
+      <div><div class="hint">เคสเฉลี่ย/วัน</div><b>${this.fmt(p.avg_cases,1)}</b></div>
+      <div><div class="hint">จำนวนวันที่มียอด</div><b>${p.day_count}</b></div></div>
+    <div class="tbl-scroll"><table><thead><tr><th>วันที่</th><th>ยอดขาย</th><th>จำนวนเคส</th><th>บาท/เคส</th></tr></thead><tbody>
+    ${p.days.map(d=>`<tr><td>${d.date.split('-').reverse().join('/')}</td><td>${this.fmt(d.sales)}</td><td>${this.fmt(d.cases)}</td><td>${d.cases?this.fmt(d.sales/d.cases,0):'-'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  },
+  async readFile(){
+    const f=U.$('bs_file').files[0]; const month=U.$('bs_month').value;
+    this.parsed=null; U.$('bs_sendBtn').disabled=true;
+    if (!f || !month){ U.$('bs_preview').innerHTML=''; return; }
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      const p=this.parse(wb, month);
+      if (!p.day_count){ U.$('bs_preview').innerHTML=`<p class="hint">⚠️ ไม่พบแถวยอดขายของเดือน ${this.thMonth(month)} ในไฟล์นี้ — ตรวจว่าเลือกเดือนถูก และคอลัมน์ A เป็นวันที่</p>`; return; }
+      p.file_name=f.name; this.parsed=p;
+      U.$('bs_preview').innerHTML=`<h4 style="margin:14px 0 0">ตรวจก่อนส่ง: สาขา ${U.$('bs_branch').value} — ${this.thMonth(month)}</h4>`+this.summaryHtml(p);
+      U.$('bs_sendBtn').disabled=false;
+    }catch(err){ U.toast('อ่านไฟล์ไม่สำเร็จ: '+err.message,'error'); }
+  },
+  async send(){
+    const p=this.parsed, branch=U.$('bs_branch').value, month=U.$('bs_month').value;
+    if (!(CURRENT_ROLE==='pharmacist'||IS_ADMIN)) return U.toast('ส่งได้เฉพาะเภสัชกร','warn');
+    if (!p || !branch) return U.toast('เลือกสาขาและไฟล์ก่อน','warn');
+    const { error }=await sb.from(this.TABLE).upsert({
+      branch, month, user_id:CURRENT_USER.id,
+      uploader_name:(U.$('whoami').textContent||'').replace(/\s*\(.*\)$/,''),
+      file_name:p.file_name, days:p.days, day_count:p.day_count,
+      total_sales:p.total_sales, total_cases:p.total_cases, avg_sales:p.avg_sales, avg_cases:p.avg_cases,
+      uploaded_at:new Date().toISOString()
+    },{ onConflict:'branch,month' });
+    if (error) return U.toast('ส่งไม่สำเร็จ: '+error.message,'error');
+    U.toast(`ส่งยอดขายสาขา ${branch} เดือน ${this.thMonth(month)} แล้ว`,'ok');
+    U.$('bs_file').value=''; this.parsed=null; U.$('bs_sendBtn').disabled=true;
+    U.$('bs_preview').innerHTML='<p class="hint">✅ ส่งเรียบร้อย</p>';
+    if (IS_ADMIN && U.$('bs_adminMonth').value===month) this.loadAdmin();
+  },
+  async loadAdmin(){
+    if (!IS_ADMIN) return;
+    const month=U.$('bs_adminMonth').value; U.$('bs_adminDetail').innerHTML='';
+    const { data, error }=await sb.from(this.TABLE).select('*').eq('month',month);
+    if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="9" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
+    this.rows=data||[];
+    const by=Object.fromEntries(this.rows.map(r=>[String(r.branch),r]));
+    const tot={s:0,c:0,n:0};
+    const body=CONFIG.BRANCHES.map(b=>{
+      const r=by[String(b)];
+      if (!r) return `<tr><td>สาขา ${b}</td><td colspan="8" class="hint">ยังไม่ส่ง</td></tr>`;
+      tot.s+=+r.total_sales; tot.c+=+r.total_cases; tot.n++;
+      return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.total_sales)}</td><td>${this.fmt(r.avg_sales,2)}</td>
+        <td>${this.fmt(r.total_cases)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
+        <td>${new Date(r.uploaded_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td>
+        <td><button class="btn small secondary" data-bs-view="${b}">ดูรายวัน</button></td></tr>`;
+    }).join('');
+    U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา</td><td></td><td>${this.fmt(tot.s)}</td><td></td><td>${this.fmt(tot.c)}</td><td colspan="4"></td></tr>`;
+  },
+  bind(){
+    const now=new Date(); const cur=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const prev=new Date(now.getFullYear(),now.getMonth()-1,1); const pm=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}`;
+    U.$('bs_branch').innerHTML='<option value="">-- เลือกสาขา --</option>'+CONFIG.BRANCHES.map(b=>`<option value="${b}">สาขา ${b}</option>`).join('');
+    U.$('bs_month').value=pm; U.$('bs_adminMonth').value=pm; void cur;
+    U.$('bs_file').onchange=()=>this.readFile();
+    U.$('bs_month').onchange=()=>this.readFile();
+    U.$('bs_branch').onchange=()=>this.readFile();
+    U.$('bs_sendBtn').onclick=()=>this.send();
+    U.$('bs_adminMonth').onchange=()=>this.loadAdmin();
+    U.$('bs_reloadBtn').onclick=()=>this.loadAdmin();
+    U.$('bs_adminRows').addEventListener('click',e=>{
+      const b=e.target.closest('[data-bs-view]'); if (!b) return;
+      const r=this.rows.find(x=>String(x.branch)===b.dataset.bsView); if (!r) return;
+      U.$('bs_adminDetail').innerHTML=`<h4 style="margin:16px 0 0">สาขา ${r.branch} — ${this.thMonth(r.month)} <span class="hint">(${Notes.esc(r.file_name||'')})</span></h4>`+this.summaryHtml({...r, days:r.days||[]});
+    });
+  },
+  ensureLoaded(){ if (IS_ADMIN) this.loadAdmin(); }
+};
+
 /* ---------- [15] INIT -------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
   Auth.bind();
@@ -3443,6 +3591,7 @@ document.addEventListener('DOMContentLoaded', () => {
   AdminLeave.bindControls();
   Admin.bind();
   Notes.bind();
+  BranchSales.bind();
   LeavePolicy.bind();
   Export.bind();
 
