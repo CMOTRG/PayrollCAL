@@ -189,6 +189,18 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
 .lv-dialog .hint{margin:0}
 .av-body table{font-size:13px}
 .exp-dialog .btn:disabled{opacity:.45; cursor:not-allowed}
+/* ---- จัดระเบียบหน้ายอดขายรายวัน ---- */
+.daily-panel{border:1px solid #e5e7eb; border-radius:10px; padding:12px 14px; margin-bottom:12px; background:#fafafa}
+.daily-panel > .panel-title{font-weight:700; font-size:14px; margin:0 0 8px; display:flex; align-items:center; gap:6px}
+.daily-panel .row:last-child{margin-bottom:0}
+.daily-panel .row > label{font-weight:600; min-width:150px}
+.daily-toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:4px 0 10px}
+.daily-toolbar .grp{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.home-branch-note{font-size:13px; padding:8px 12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; margin-bottom:10px}
+#dailyBody tr.row-away td{background:#fffbeb}
+#dailyBody tr.row-away td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+.away-tag{display:inline-block; font-size:11px; padding:1px 6px; border-radius:999px; background:#fde68a; color:#92400e; margin-top:3px; white-space:nowrap}
+@media (max-width:640px){ .daily-panel .row > label{min-width:0; width:100%} }
 </style>
 </head>
 <body>
@@ -279,39 +291,47 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
 
   <!-- ---------- TAB: DAILY ---------- -->
   <section id="tab-daily" class="tab card hide">
-    <h3>ยอดขายรายวัน / อ่านตารางลงเวลาจากรูปภาพ</h3>
-       <div class="row">
-      <label for="imageInput" style="font-weight:600;min-width:150px">แนบรูปตาราง OT</label>
-      <input type="file" id="imageInput" accept="image/*">
-      <button class="btn small" id="processImageBtn">อ่านตารางจากรูปภาพ</button>
-      <span class="hint">รองรับตารางที่มีคอลัมน์ OT ตรงๆ หรือมีแค่เวลาเข้า-ออก</span>
+    <h3>ยอดขายรายวัน</h3>
+
+    <div class="daily-panel">
+      <p class="panel-title">📥 นำเข้าข้อมูล</p>
+      <div class="row">
+        <label for="imageInput">รูปตารางลงเวลา / OT</label>
+        <input type="file" id="imageInput" accept="image/*">
+        <button class="btn small" id="processImageBtn">อ่านตารางจากรูปภาพ</button>
+        <span class="hint">รองรับตารางที่มีคอลัมน์ OT ตรงๆ หรือมีแค่เวลาเข้า-ออก</span>
+      </div>
+      <div class="row sales-only">
+        <label for="excelInput">ไฟล์ค่าคอมรายวัน (Excel)</label>
+        <input type="file" id="excelInput" accept=".xlsx,.xls">
+        <button class="btn small" id="excelReadBtn">อ่านไฟล์ Excel</button>
+        <span class="hint">A=วันที่, B=ยอดขาย, C=เคส (เฉพาะพนักงาน: D-F=ค่าคอมคนที่ 1-3)</span>
+      </div>
+      <div class="row sales-only hide" id="excelColPickRow">
+        <label class="hint" style="margin:0">แผ่นงาน:</label>
+        <select id="excelSheetSelect"></select>
+        <span class="stf-only" id="excelComColWrap">
+          <label class="hint" style="margin:0">คอลัมน์ค่าคอมของฉัน:</label>
+          <select id="excelComCol">
+            <option value="D">คอลัมน์ D (ค่าคอมคนที่ 1)</option>
+            <option value="E">คอลัมน์ E (ค่าคอมคนที่ 2)</option>
+            <option value="F">คอลัมน์ F (ค่าคอมคนที่ 3)</option>
+          </select>
+        </span>
+        <button class="btn small" id="excelApplyBtn">นำเข้าข้อมูล</button>
+        <button class="btn small secondary" id="excelCancelBtn">ยกเลิก</button>
+      </div>
     </div>
 
-    <div class="row sales-only">
-      <label for="excelInput" style="font-weight:600;min-width:150px">แนบไฟล์ค่าคอมรายวัน</label>
-      <input type="file" id="excelInput" accept=".xlsx,.xls">
-      <button class="btn small" id="excelReadBtn">อ่านไฟล์ Excel</button>
-      <span class="hint">คอลัมน์ A=วันที่, B=ยอดขาย, C=เคส (เฉพาะพนักงาน: D-F=ค่าคอมคนที่ 1-3) — เทียบแถวตามเลขวันที่</span>
-    </div>
-    <div class="row sales-only hide" id="excelColPickRow">
-      <label class="hint" style="margin:0">แผ่นงาน:</label>
-      <select id="excelSheetSelect"></select>
-      <span class="stf-only" id="excelComColWrap">
-        <label class="hint" style="margin:0">คอลัมน์ค่าคอมของฉัน:</label>
-        <select id="excelComCol">
-          <option value="D">คอลัมน์ D (ค่าคอมคนที่ 1)</option>
-          <option value="E">คอลัมน์ E (ค่าคอมคนที่ 2)</option>
-          <option value="F">คอลัมน์ F (ค่าคอมคนที่ 3)</option>
-        </select>
-      </span>
-      <button class="btn small" id="excelApplyBtn">นำเข้าข้อมูล</button>
-      <button class="btn small secondary" id="excelCancelBtn">ยกเลิก</button>
-    </div>
+    <div class="home-branch-note hide" id="homeBranchNote"></div>
 
-    <div class="row">
-      <button class="btn small" id="dailySaveBtn" title="บันทึกยอดขาย/OT/ค่าคอมรายวันของเดือนนี้">💾 บันทึกค่า</button>
-<button class="btn small secondary" id="dailyClearBtn" style="color:var(--err); border-color:var(--err)">ล้างค่าทั้งเดือน</button>
-      <span class="hint">ล้างยอดขาย/เคส/เวลาเข้า-ออก/OT/คอม ของทุกวันในเดือนที่กำลังดูอยู่</span>
+    <div class="daily-toolbar">
+      <div class="grp">
+        <button class="btn small" id="dailySaveBtn" title="บันทึกยอดขาย/OT/ค่าคอมรายวันของเดือนนี้">💾 บันทึกค่า</button>
+      </div>
+      <div class="grp">
+        <button class="btn small secondary" id="dailyClearBtn" style="color:var(--err); border-color:var(--err)" title="ล้างยอดขาย/เคส/เวลาเข้า-ออก/OT/คอม ของทุกวันในเดือนที่กำลังดูอยู่">🗑 ล้างค่าทั้งเดือน</button>
+      </div>
     </div>
 
     <div class="tbl-scroll">
@@ -320,7 +340,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
           <tr>
             <th>วันที่</th><th>ยอดขาย</th><th>เคส</th>
             <th>เข้างาน</th><th>ออกงาน</th><th>OT (ชม. : นาที)</th>
-            <th>คอมสาขา</th>
+            <th>สาขาที่ทำงาน</th>
 <th>คอมรายวัน</th><th>รูปแบบกะ</th>
           </tr>
         </thead>
@@ -443,11 +463,18 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
       </div>
       <div class="row" style="margin-bottom:0">
         <select id="pharmTypeSelect" class="role-select">
-          <option value="branch">เภสัชกรสาขา (ใช้ตารางคอมรายวันของตัวเองด้านล่าง)</option>
+          <option value="branch">เภสัชกรสาขา (ใช้ตารางคอมของตัวเอง — วันที่ไปสาขาอื่นใช้เรทสาขานั้น)</option>
           <option value="mobile">เภสัชกรโมบาย (ค่าคอมรายวันยึดตามสาขาที่ปฏิบัติงาน — แอดมินเป็นผู้ตั้งเรท)</option>
         </select>
       </div>
       <p class="hint" id="pharmTypeHint" style="margin-top:6px"></p>
+      <div class="row" id="homeBranchRow" style="margin:10px 0 0">
+        <label for="homeBranchSelect" style="font-weight:600">สาขาประจำของฉัน</label>
+        <select id="homeBranchSelect" class="role-select">
+          <option value="">- เลือกสาขาประจำ -</option>
+        </select>
+      </div>
+      <p class="hint" id="homeBranchHint" style="margin-top:6px">วันที่ไปช่วยสาขาอื่น ให้เลือก "สาขาที่ทำงาน" ในตารางยอดขายรายวันเป็นสาขานั้น — ระบบจะใช้เรทคอมรายวันของสาขานั้น (ที่แอดมินตั้ง) ให้อัตโนมัติ วันที่อยู่สาขาประจำหรือไม่ได้เลือกสาขา ใช้ตารางคอมรายวันของตัวเองตามเดิม</p>
     </div>
 
     <div class="tier-section" id="tierDailySection">
@@ -932,6 +959,7 @@ const Auth = {
  * ----------------------------------------------------------*/
 const Tiers = {
   data: { daily:[], monthly:[] },
+  home: '',       // สาขาประจำของเภสัชกรสาขา (ใช้ตัดสินว่าวันไหน "ไปช่วยสาขาอื่น")
   type: 'branch', // 'branch' (เภสัชกรสาขา, ใช้ตาราง daily ของตัวเอง) | 'mobile' (เภสัชโมบาย, ค่าคอมรายวันยึดตามสาขาแทน)
 
   buildDefault(){
@@ -945,6 +973,17 @@ const Tiers = {
     if (saved && saved.daily?.length) this.data = saved; else this.buildDefault();
     const t = await Store.getUser('pharmacistType', null);
     this.type = t?.value === 'mobile' ? 'mobile' : 'branch';
+    const h = await Store.getUser('pharmHomeBranch', null);
+    this.home = h?.value ? String(h.value) : '';
+  },
+  async saveHome(b){
+    await Store.setUser('pharmHomeBranch', { value:b });
+    this.home = String(b||'');
+  },
+  /** เภสัชสาขา: วันนั้นไปทำงานสาขาอื่น (ไม่ใช่สาขาประจำ) หรือไม่ */
+  isAway(branch){
+    if (this.type==='mobile' || !this.home || !branch || branch==='mobile') return false; // ยังไม่ตั้งสาขาประจำ = คิดแบบเดิม
+    return String(branch) !== String(this.home);
   },
   async saveType(type){
     await Store.setUser('pharmacistType', { value:type });
@@ -1011,12 +1050,18 @@ const Tiers = {
     this.renderTable('tierDailyBody', this.data.daily);
     this.renderTable('tierMonthlyBody', this.data.monthly);
     U.$('pharmTypeSelect').value = this.type;
+    const hs = U.$('homeBranchSelect');
+    hs.innerHTML = `<option value="">- เลือกสาขาประจำ -</option>` +
+      CONFIG.BRANCHES.filter(b=>b!=='mobile').map(b=>`<option value="${b}">สาขา ${b}</option>`).join('');
+    hs.value = this.home;
     this.updateTypeUI();
   },
   /** ซ่อนตารางคอมรายวันส่วนตัว (ไม่ถูกใช้แล้ว) เมื่อเป็นเภสัชโมบาย — คอมรายเดือนยังใช้ตารางส่วนตัวเหมือนเดิมทุกประเภท */
   updateTypeUI(){
     const isMobile = this.type === 'mobile';
     U.$('tierDailySection').classList.toggle('hide', isMobile);
+    U.$('homeBranchRow').classList.toggle('hide', isMobile);
+    U.$('homeBranchHint').classList.toggle('hide', isMobile);
     U.setText('pharmTypeHint', isMobile
       ? 'ค่าคอมรายวันของคุณจะคำนวณจากสาขาที่เลือกในตารางยอดขายรายวันของแต่ละวันแทน (แอดมินเป็นผู้ตั้งเรทของแต่ละสาขา) ส่วนคอมรายเดือนยังใช้ตารางด้านล่างตามปกติ'
       : '');
@@ -1047,6 +1092,19 @@ const Tiers = {
         App.applyPharmTypeVisibility();
       }catch(err){
         this.type = prev; e.target.value = prev;
+        U.toast('บันทึกไม่สำเร็จ: '+err.message,'error');
+      }
+    };
+
+    U.$('homeBranchSelect').onchange = async (e) => {
+      const prev = this.home;
+      try{
+        await this.saveHome(e.target.value);
+        U.toast(e.target.value ? `ตั้งสาขาประจำเป็นสาขา ${e.target.value} แล้ว` : 'ล้างสาขาประจำแล้ว','ok');
+        Daily.recalcAll(); Daily.render();
+        App.applyPharmTypeVisibility();
+      }catch(err){
+        this.home = prev; e.target.value = prev;
         U.toast('บันทึกไม่สำเร็จ: '+err.message,'error');
       }
     };
@@ -1210,6 +1268,7 @@ const Daily = {
   rows: [],
   blank(day){ return {day,sales:0,cases:0,in:'',out:'',ot:0,otManual:false,com:0,comManual:false,noCom:false,branch:'',shift:'normal',branch2:'',sales2:0}; },
   /** รูปแบบกะของแถว (รองรับข้อมูลเก่าที่มีแค่ noCom) */
+  isAwayRow(r){ return this.isPharmRole() && Tiers.type!=='mobile' && Tiers.isAway(r.branch); },
   shiftOf(r){ return (r && r.shift && CONFIG.SHIFTS[r.shift]) ? r.shift : (r && r.noCom ? 'off' : 'normal'); },
   isPharmRole(){ return CURRENT_ROLE==='pharmacist'||CURRENT_ROLE==='admin'; },
   /** ชม.ทำงานจริง (ไม่รวมพัก) จากเวลาเข้า-ออก — ใช้รวมเวลาทุกสาขาในวันนั้นแล้ว (เข้าแรกสุด-ออกท้ายสุด) */
@@ -1271,7 +1330,7 @@ const Daily = {
     body.innerHTML=this.rows.map((r,i)=>{
       const {h:otH, m:otM} = this.splitHoursMinutes(r.ot);
       return `
-      <tr data-i="${i}">
+      <tr data-i="${i}" class="${this.isAwayRow(r)?'row-away':''}">
         <td>${r.day}</td>
         <td><input class="in-num" data-f="sales" type="number" step="0.01" value="${r.sales||''}"></td>
         <td><input class="in-num" data-f="cases" type="number" step="1" value="${r.cases||''}"></td>
@@ -1289,6 +1348,7 @@ const Daily = {
             <option value="">-</option>
             ${CONFIG.BRANCHES.map(b=>`<option value="${b}" ${String(r.branch)===String(b)?'selected':''}>สาขา ${b}</option>`).join('')}
           </select>
+          <div class="away-tag" ${this.isAwayRow(r)?'':'hidden'}>ใช้เรทสาขา ${r.branch}</div>
         </td>
         <td><input class="in-num ${r.comManual?'is-manual':''}" data-f="com" type="number" step="1" value="${r.com||''}" ${r.noCom?'disabled':''}></td>
 <td class="nocom-cell">${this.shiftCell(r)} <span class="day-flag" title="${(r.allFlags||[]).join(' / ')}" ${(r.allFlags||[]).length?'':'hidden'}>⚠️</span> <button class="btn-reset" data-reset="${i}" title="คืนค่าอัตโนมัติ" ${(r.comManual||r.otManual)?'':'hidden'}>↺</button></td>
@@ -1342,8 +1402,18 @@ const r=this.rows[i];
     if (!r.otManual)  r.ot  = OT.calc(r.in,r.out);
     const isPh = this.isPharmRole();
     // เภสัชโมบาย: ค่าคอมรายวันยึดตามตารางของสาขาที่เลือกในแถวนั้น ไม่ใช่ตารางส่วนตัว
-    const tierDaily = (sales, branch)=> (isPh && Tiers.type==='mobile') ? BranchTiers.daily(sales, branch) : Tiers.daily(sales);
+    // เภสัชสาขา: วันที่ไปทำงานสาขาอื่น (ไม่ใช่สาขาประจำ) ใช้เรทของสาขานั้นแทนตารางส่วนตัว
+    //   ถ้าสาขานั้นแอดมินยังไม่ได้ตั้งเรท → ใช้ตารางส่วนตัวไปก่อน และขึ้น ⚠️ แจ้งเตือน
     r.flags=[]; r.early=false;
+    const tierDaily = (sales, branch)=>{
+      if (!isPh) return Tiers.daily(sales);
+      if (Tiers.type==='mobile') return BranchTiers.daily(sales, branch);
+      if (Tiers.isAway(branch)){
+        if (BranchTiers.listFor(branch).length) return BranchTiers.daily(sales, branch);
+        if (U.num(sales)>0) r.flags.push(`สาขา ${branch} ยังไม่ได้ตั้งเรทคอม — ใช้เรทของตัวเองแทน`);
+      }
+      return Tiers.daily(sales);
+    };
     if (sh==='off'){ r.com = 0; return; } // วันหยุด/ไม่ได้รับค่าคอมวันนั้น
 
     let mul = CONFIG.SHIFTS[sh].com ?? 1;
@@ -1465,6 +1535,8 @@ U.$('dailySaveBtn').onclick = () => this.saveNow();
     com.classList.toggle('is-manual', r.comManual);
 com.disabled = !!r.noCom;
 const sc=tr.querySelector('[data-f="shift"]'); if (sc) sc.value = this.shiftOf(r);
+    const away=this.isAwayRow(r); tr.classList.toggle('row-away', away);
+    const tag=tr.querySelector('.away-tag'); if (tag){ tag.hidden=!away; tag.textContent=`ใช้เรทสาขา ${r.branch}`; }
     tr.querySelector('[data-reset]').hidden = !(r.otManual||r.comManual);
   },
 
@@ -3287,6 +3359,16 @@ const App = {
   applyPharmTypeVisibility(){
     const show = (CURRENT_ROLE==='pharmacist'||CURRENT_ROLE==='admin') && Tiers.type==='mobile';
     U.$$('.pmobile-only').forEach(el => el.classList.toggle('hide', !show));
+    const note = U.$('homeBranchNote');
+    const isPh = (CURRENT_ROLE==='pharmacist'||CURRENT_ROLE==='admin');
+    if (note){
+      if (isPh && Tiers.type==='branch'){
+        note.innerHTML = Tiers.home
+          ? `🏠 สาขาประจำ: <b>สาขา ${Tiers.home}</b> — วันที่ไปช่วยสาขาอื่น ให้เลือกสาขานั้นในช่อง "สาขาที่ทำงาน" ระบบจะใช้เรทคอมของสาขานั้นให้ (แถวจะเป็นสีเหลือง)`
+          : `⚠️ ยังไม่ได้ตั้ง "สาขาประจำ" — ไปตั้งที่แท็บตั้งค่าขั้นคอมมิชชั่นก่อน ระบบถึงจะใช้เรทสาขาอื่นให้ในวันที่ไปทำงานต่างสาขา (ตอนนี้ทุกวันใช้เรทของตัวเอง)`;
+        note.classList.remove('hide');
+      } else note.classList.add('hide');
+    }
   },
 
   bindNameEdit(){
