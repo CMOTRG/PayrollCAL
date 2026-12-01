@@ -3612,12 +3612,14 @@ const BranchSales = {
     const box=U.$('bs_chart');
     if (!this.lockChartBranch()){ U.$('bs_chartHint').textContent=''; box.innerHTML='<p class="hint">ยังไม่ได้ตั้งสาขาประจำ — ไปที่แท็บ "ตั้งค่าคอมมิชชั่น" แล้วเลือก "สาขาประจำของฉัน" ก่อนจึงจะดูกราฟได้</p>'; return; }
     const branch=U.$('bs_chartBranch').value, year=U.$('bs_chartYear').value;
-    U.$('bs_chartHint').textContent = branch ? `— สาขา ${branch} · ปี ${year}` : '';
+    const all=year==='all';
+    U.$('bs_chartHint').textContent = branch ? `— สาขา ${branch} · ${all?'เทียบทุกปี':'ปี '+year}` : '';
     if (!branch){ box.innerHTML='<p class="hint">เลือกสาขาเพื่อดูกราฟ</p>'; return; }
-    const { data, error }=await sb.from(this.TABLE).select('month,avg_sales,avg_cases,total_sales,total_cases')
-      .eq('branch',branch).gte('month',`${year}-01`).lte('month',`${year}-12`);
+    let q=sb.from(this.TABLE).select('month,avg_sales,avg_cases,total_sales,total_cases').eq('branch',branch);
+    if (!all) q=q.gte('month',`${year}-01`).lte('month',`${year}-12`);
+    const { data, error }=await q.order('month');
     if (error){ box.innerHTML=`<p class="hint">โหลดกราฟไม่สำเร็จ: ${Notes.esc(error.message)}</p>`; return; }
-    if (!(data||[]).length){ box.innerHTML=`<p class="hint">ยังไม่มีข้อมูลของสาขา ${branch} ปี ${year}</p>`; return; }
+    if (!(data||[]).length){ box.innerHTML=`<p class="hint">ยังไม่มีข้อมูลของสาขา ${branch} ${all?'':'ปี '+year}</p>`; return; }
     this.chartRows=data; this.drawChart();
   },
   drawChart(){
@@ -3626,6 +3628,7 @@ const BranchSales = {
     const val=r=> metric==='cases'? +r.avg_cases : metric==='perbill' ? (+r.total_cases? r.total_sales/r.total_cases : 0) : +r.avg_sales;
     const label={sales:'ยอดขายเฉลี่ย/วัน (บาท)',cases:'เคสเฉลี่ย/วัน',perbill:'ยอดขาย/บิล (บาท)'}[metric];
     const dec=metric==='sales'?0:metric==='cases'?1:2;
+    if (U.$('bs_chartYear').value==='all') return this.drawCompare(rows,val,label,dec);
     const pts=Array(12).fill(null); rows.forEach(r=>{ pts[+r.month.slice(5,7)-1]=val(r); });
     const W=720, H=300, L=64, R=16, T=20, B=40;
     const vs=pts.filter(v=>v!=null), max=Math.max(...vs)*1.1||1, avg=vs.reduce((a,b)=>a+b,0)/vs.length;
@@ -3648,11 +3651,42 @@ const BranchSales = {
       <text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#6b7280">เดือน · ${label}</text>
     </svg>`;
   },
+  /* ---- เทียบทุกปี: 1 เส้นต่อ 1 ปี (ค.ศ.) บนแกนเดือนเดียวกัน — ปีล่าสุดเส้นหนา + มีตัวเลขกำกับ ---- */
+  YEAR_COLORS:['#4f46e5','#f59e0b','#10b981','#ef4444','#0ea5e9','#a855f7','#64748b'],
+  drawCompare(rows,val,label,dec){
+    const box=U.$('bs_chart'), byYear={};
+    rows.forEach(r=>{ const yr=r.month.slice(0,4); (byYear[yr]=byYear[yr]||Array(12).fill(null))[+r.month.slice(5,7)-1]=val(r); });
+    const years=Object.keys(byYear).sort().reverse();   // ล่าสุดก่อน
+    const W=720, H=320, L=64, R=16, T=40, B=40;
+    const vs=years.flatMap(yr=>byYear[yr].filter(v=>v!=null)), max=Math.max(...vs)*1.1||1;
+    const x=i=> L + i*(W-L-R)/11, y=v=> T + (H-T-B)*(1-v/max);
+    let g='';
+    for(let k=0;k<=4;k++){ const v=max*k/4, yy=y(v);
+      g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e5e7eb"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6b7280">${this.fmt(v,0)}</text>`; }
+    this.MONTHS.forEach((m,i)=>{ g+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#6b7280">${m}</text>`; });
+    let series='', legend='';
+    // วาดปีเก่าก่อน ให้ปีล่าสุดอยู่บนสุด
+    [...years].reverse().forEach(yr=>{
+      const idx=years.indexOf(yr), c=this.YEAR_COLORS[idx%this.YEAR_COLORS.length], latest=idx===0, pts=byYear[yr];
+      let segs=[], cur=[];
+      pts.forEach((v,i)=>{ if(v==null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push(`${x(i)},${y(v)}`); }); if(cur.length) segs.push(cur);
+      series+=segs.map(sg=>`<polyline points="${sg.join(' ')}" fill="none" stroke="${c}" stroke-width="${latest?2.5:1.8}" ${latest?'':'stroke-opacity="0.85"'}/>`).join('');
+      series+=pts.map((v,i)=> v==null?'' : `<circle cx="${x(i)}" cy="${y(v)}" r="${latest?4.5:3.5}" fill="${c}"><title>${this.MONTHS[i]} ${yr}: ${this.fmt(v,dec)}</title></circle>`
+        + (latest?`<text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="10" fill="#374151">${this.fmt(v,dec)}</text>`:'')).join('');
+    });
+    years.forEach((yr,idx)=>{ const c=this.YEAR_COLORS[idx%this.YEAR_COLORS.length], lx=L+idx*84;
+      const n=byYear[yr].filter(v=>v!=null), a=n.reduce((s,v)=>s+v,0)/n.length;
+      legend+=`<line x1="${lx}" x2="${lx+16}" y1="14" y2="14" stroke="${c}" stroke-width="3"/><text x="${lx+21}" y="18" font-size="11" fill="#374151">${yr}<title>เฉลี่ยปี ${yr}: ${this.fmt(a,dec)}</title></text>`; });
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:inherit;max-width:none">
+      ${legend}${g}${series}
+      <text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#6b7280">เดือน · ${label} · เทียบทุกปี (ชี้จุดเพื่อดูค่า)</text>
+    </svg>`;
+  },
   bindChart(){
     const opts=CONFIG.BRANCHES.map(b=>`<option value="${b}">สาขา ${b}</option>`).join('');
     U.$('bs_chartBranch').innerHTML='<option value="">-- เลือกสาขา --</option>'+opts;
     const yNow=new Date().getFullYear();   // ปี ค.ศ.
-    U.$('bs_chartYear').innerHTML=[0,1,2,3].map(k=>`<option value="${yNow-k}">${yNow-k}</option>`).join('');
+    U.$('bs_chartYear').innerHTML=[0,1,2,3].map(k=>`<option value="${yNow-k}">${yNow-k}</option>`).join('')+'<option value="all">ทุกปี (เทียบ)</option>';
     U.$('bs_chartYear').value=U.$('bs_month').value.slice(0,4)||yNow;
     U.$('bs_chartBranch').onchange=()=>this.loadChart();
     U.$('bs_chartYear').onchange=()=>this.loadChart();
