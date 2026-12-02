@@ -197,6 +197,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
 .daily-toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:4px 0 10px}
 .daily-toolbar .grp{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
 .home-branch-note{font-size:13px; padding:8px 12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; margin-bottom:10px}
+body.no-branch-col .col-branch{display:none}
 #dailyBody tr.row-away td{background:#fffbeb}
 #dailyBody tr.row-away td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .away-tag{display:inline-block; font-size:11px; padding:1px 6px; border-radius:999px; background:#fde68a; color:#92400e; margin-top:3px; white-space:nowrap}
@@ -341,7 +342,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
           <tr>
             <th>วันที่</th><th>ยอดขาย</th><th>เคส</th>
             <th>เข้างาน</th><th>ออกงาน</th><th>OT (ชม. : นาที)</th>
-            <th>สาขาที่ทำงาน</th>
+            <th class="col-branch">สาขาที่ทำงาน</th>
 <th>คอมรายวัน</th><th>รูปแบบกะ</th>
           </tr>
         </thead>
@@ -352,7 +353,7 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
             <th id="sumSales">0</th><th id="sumCases">0</th>
             <th colspan="2">เฉลี่ย/วัน <span id="avgSales">0</span> · เคส <span id="avgCases">0</span><span id="avgSalesNote" class="hint"></span></th>
             <th id="sumOt">0.00</th>
-            <th></th>
+            <th class="col-branch"></th>
 <th id="sumCom">0.00</th><th></th>
           </tr>
         </tfoot>
@@ -1385,7 +1386,7 @@ const Daily = {
             <input class="in-num ot-m ${r.otManual?'is-manual':''}" data-f="otM" type="number" min="0" max="59" step="1" placeholder="นาที" value="${otM||''}">
           </div>
         </td>
-        <td>
+        <td class="col-branch">
 <select class="role-select branch-select" data-f="branch">
             <option value="">-</option>
             ${CONFIG.BRANCHES.map(b=>`<option value="${b}" ${String(r.branch)===String(b)?'selected':''}>สาขา ${b}</option>`).join('')}
@@ -3385,6 +3386,8 @@ const App = {
 
   applyRoleVisibility(){
     const role = CURRENT_ROLE;
+    // คอลัมน์ "สาขาที่ทำงาน" (ค่าคอมต่างสาขา) — แสดงเฉพาะเภสัชกร/แอดมิน พนักงานทั่วไปไม่เห็น
+    document.body.classList.toggle('no-branch-col', !(role==='pharmacist'||role==='admin'));
     U.$$('.pharm-only').forEach(el => el.classList.toggle('hide', !(role==='pharmacist'||role==='admin')));
     U.$$('.stf-only').forEach(el => el.classList.toggle('hide', !(role==='staff')));
     U.$$('.admin-only').forEach(el => el.classList.toggle('hide', !IS_ADMIN));
