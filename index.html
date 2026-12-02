@@ -674,6 +674,7 @@ body.no-branch-col .col-branch{display:none}
       <input type="month" id="ad_month">
       <button class="btn small" id="ad_loadSummaryBtn">ดึงข้อมูล</button>
       <button class="btn small secondary" id="ad_exportSummaryBtn">ส่งออก Excel</button>
+      <span class="hint" id="ad_summaryStamp" style="margin:0"></span>
     </div>
     <table>
       <thead><tr><th>ชื่อ</th><th>สาขา</th><th>ประเภท</th><th>เงินเดือนสุทธิ</th><th></th></tr></thead>
@@ -2682,6 +2683,49 @@ const Admin = {
       .filter(x=> !f || (f==='none' ? !x.b : x.b===f))
       .sort((a,b)=> order(a.b)-order(b.b) || a.i-b.i);
   },
+  _summaryActive(){
+    const box=U.$('salarySummaryBox'), tab=U.$('tab-admin');
+    return CAN_VIEW_SALARY && !document.hidden && box && !box.classList.contains('hide') && tab && !tab.classList.contains('hide');
+  },
+  /** ยอดสุทธิในสรุปให้ตรงกับหน้า "ดูรายละเอียด": คำนวณใหม่จากข้อมูลเงินเดือนล่าสุดของแต่ละคน (ใช้สูตรเดียวกับ AdminView.salaryRows)
+   *  แก้ปัญหายอดในตารางสรุปค้างค่าเก่า ขณะที่รายละเอียดแสดงยอดใหม่ */
+  async syncNetFromDetail(rows, month){
+    const list=(rows||[]).filter(r=>r && r.user_id);
+    let i=0;
+    const worker=async()=>{
+      while(i<list.length){
+        const r=list[i++];
+        try{
+          const d=await callFn(CONFIG.ADMIN_FN, { action:'user-month-detail', payload:{ user_id:r.user_id, month } });
+          if (!d || !d.salary) continue;
+          const net=AdminView.salaryRows(d.salary, d.role==='pharmacist').find(x=>x.kind==='net');
+          if (net) r.net=Math.round(net.cells[3]*100)/100;
+        }catch(_){ /* ดึงรายคนไม่ได้ — คงยอดเดิมจาก salary-summary */ }
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(6,list.length)}, worker));
+  },
+  autoRefreshSummary(){ if (this._summaryActive()) this.loadSummary(true); },
+  async loadSummary(silent){
+    const month=U.$('ad_month').value;
+    if (!month){ if (!silent) U.toast('เลือกเดือนก่อน','warn'); return; }
+    if (this._summaryLoading) return;
+    this._summaryLoading=true;
+    const stamp=U.$('ad_summaryStamp');
+    if (stamp && !silent) stamp.textContent='กำลังดึงข้อมูล…';
+    try{
+      const rows = await callFn(CONFIG.ADMIN_FN, { action:'salary-summary', payload:{month} });
+      if (U.$('ad_month').value !== month) return; // เปลี่ยนเดือนระหว่างโหลด — ทิ้งผลเก่า
+      await this.syncNetFromDetail(rows, month);
+      if (U.$('ad_month').value !== month) return;
+      this._summary = rows;
+      this.renderSummary();
+      if (stamp) stamp.textContent='อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' (รีเฟรชอัตโนมัติทุก 1 นาที)';
+    }catch(err){
+      if (!silent) U.toast(err.message,'error');
+      if (stamp) stamp.textContent='รีเฟรชไม่สำเร็จ: '+err.message;
+    }finally{ this._summaryLoading=false; }
+  },
   renderSummary(){
     const body=U.$('summaryBody'); if (!body || !this._summary) return;
     const vis=this._summaryVisible();
@@ -2810,15 +2854,13 @@ const Admin = {
       }
     });
 
-    U.$('ad_loadSummaryBtn').onclick = async () => {
-      const month=U.$('ad_month').value;
-      if (!month) return U.toast('เลือกเดือนก่อน','warn');
-      try{
-        const rows = await callFn(CONFIG.ADMIN_FN, { action:'salary-summary', payload:{month} });
-        this._summary = rows;
-        this.renderSummary();
-      }catch(err){ U.toast(err.message,'error'); }
-    };
+    U.$('ad_loadSummaryBtn').onclick = () => this.loadSummary(false);
+    // รีเฟรชอัตโนมัติ: ตั้งเดือนปัจจุบันเป็นค่าเริ่มต้น / เปลี่ยนเดือนแล้วดึงทันที / ทุก 60 วินาทีขณะเปิดแท็บผู้ดูแลระบบ / กลับมาที่หน้าเว็บแล้วดึงใหม่
+    const mEl=U.$('ad_month');
+    if (!mEl.value){ const d=new Date(); mEl.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+    mEl.addEventListener('change', ()=>this.loadSummary(false));
+    setInterval(()=>this.autoRefreshSummary(), 60000);
+    document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) this.autoRefreshSummary(); });
 
     U.$('ad_exportSummaryBtn').onclick = (e) => Export.run(e.currentTarget, ()=>Export.summaryXlsx(
       this._summaryVisible().map(({r,b})=>{ const { user_id, flags, ...rest } = r; return { สาขา:this.branchLabel(b), ...rest, แจ้งเตือน:(flags||[]).join(' / ') }; })));
@@ -3441,6 +3483,7 @@ const App = {
     if (name === 'leaveadmin') AdminLeave.ensureLoaded();
     if (name === 'notes') Notes.ensureLoaded();
     if (name === 'bsales') BranchSales.ensureLoaded();
+    if (name === 'admin') Admin.autoRefreshSummary();
     try{ localStorage.setItem('lastTab', name); }catch(_){}
   },
   // จำแท็บล่าสุดที่เปิดไว้ (localStorage) กันปัญหารีเฟรชแล้วกระโดดกลับไปแท็บแรกของ role ทุกครั้ง
