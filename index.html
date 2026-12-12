@@ -742,9 +742,13 @@ const CONFIG = {
     split_am:{ label:'กะเช้า มีคนต่อเย็น (×0.7)',      ot:1,   com:0.7  },
     split_pm:{ label:'กะเย็น ต่อจากเช้า (×0.3)',       ot:1,   com:0.3  },
     pair:    { label:'เภสัช 2 คนพร้อมกัน (×0.75)',      ot:1,   com:0.75 },
-    mobile2: { label:'โมบาย 2 สาขา (0.7 / 0.3)',       ot:1,   com:null }
+    mobile2: { label:'โมบาย 2 สาขา (0.7 / 0.3)',       ot:1,   com:null },
+    // กะของพนักงาน/ผู้ช่วย (ไม่มีเภสัชในสาขาวันนั้น) — คูณทั้งค่าคอมรายวันและ OT
+    aide1:   { label:'ผช 1 คน ไม่มีเภสัช (×2)',        ot:2,   com:2    },
+    aide2:   { label:'ผช 2 คน ไม่มีเภสัช (×1.5)',      ot:1.5, com:1.5  }
   },
-  STAFF_SHIFTS: ['normal','off'],
+  PHARM_SHIFTS: ['normal','off','solo','split_am','split_pm','pair','mobile2'],
+  STAFF_SHIFTS: ['normal','off','aide1','aide2'],
   EARLY_LEAVE_QUOTA: 2,
 
   DEFAULT_TIER_AMTS: {
@@ -1329,7 +1333,8 @@ const Daily = {
     const mul = (r)=> (CONFIG.SHIFTS[this.shiftOf(r)]||{}).ot || 1;
     const norm = bucket(rows.filter(r=>mul(r)===1));
     const x15  = bucket(rows.filter(r=>mul(r)===1.5));
-    return { otNormal:norm, otX15:x15, ot: norm + x15*1.5 };
+    const x2   = bucket(rows.filter(r=>mul(r)===2));
+    return { otNormal:norm, otX15:x15, otX2:x2, ot: norm + x15*1.5 + x2*2 };
   },
   /** รายการแจ้งเตือนสำหรับแอดมิน + ทำเครื่องหมายออกเร็วเกินโควตา */
   computeFlags(rows){
@@ -1343,7 +1348,8 @@ const Daily = {
     return out;
   },
   shiftCell(r){
-    const keys = this.isPharmRole() ? Object.keys(CONFIG.SHIFTS) : CONFIG.STAFF_SHIFTS;
+    const keys = this.isPharmRole() ? CONFIG.PHARM_SHIFTS : CONFIG.STAFF_SHIFTS;
+    if (!keys.includes(this.shiftOf(r))) keys.push(this.shiftOf(r)); // ข้อมูลเก่าที่ใช้กะนอกรายการ
     const sh=this.shiftOf(r);
     const extra = sh==='mobile2' ? `
       <div class="mobile2-box" style="margin-top:4px; display:flex; gap:4px; align-items:center">
@@ -1365,7 +1371,7 @@ const Daily = {
     const totalSpan = rule.standardHours + rule.breakHours;
     U.setText('dailyOtHint',
       `** ทำงานวันละ ${rule.standardHours}+${rule.breakHours} ชม. (รวมพัก ${totalSpan} ชม.) ส่วนที่เกินคิดเป็น OT (ฐานงาน ${rule.standardHours} ชม. + พัก ${rule.breakHours} ชม.) `+
-      (this.isPharmRole() ? `เภสัชกร: ทำงานบังคับ 8 + OT บังคับ 2 ชม. (+พัก 1) — กะ "คนเดียว/อยู่กับเจม-หยก" OT×1.5 และคอม×1.5; ทำงานไม่ครบ 10 ชม. คอม×0.7 (ออกเร็วได้ ${CONFIG.EARLY_LEAVE_QUOTA} ครั้ง/เดือน); ไม่ถึง 8 ชม. หรือเกินโควตา ⚠️ แจ้งแอดมิน. ` : '')+
+      (this.isPharmRole() ? `เภสัชกร: ทำงานบังคับ 8 + OT บังคับ 2 ชม. (+พัก 1) — กะ "คนเดียว/อยู่กับเจม-หยก" OT×1.5 และคอม×1.5; ทำงานไม่ครบ 10 ชม. คอม×0.7 (ออกเร็วได้ ${CONFIG.EARLY_LEAVE_QUOTA} ครั้ง/เดือน); ไม่ถึง 8 ชม. หรือเกินโควตา ⚠️ แจ้งแอดมิน. ` : 'พนักงาน/ผู้ช่วย: วันที่ไม่มีเภสัช — กะ "ผช 1 คน" ค่าคอมรายวันและ OT ×2, กะ "ผช 2 คน" ×1.5. ')+
       `กรอก OT แต่ละวันเป็นชม./นาทีตรงตามจริง — ยอดรวม OT ท้ายตารางจะปัดเศษนาทีที่เหลือ: 0-10 นาที→.00, 11-25→.25, 26-40→.50, 41-55→.75, 56-60→ปัดขึ้น 1 ชม.`);
   },
 
@@ -1467,6 +1473,11 @@ const r=this.rows[i];
       if (sh==='normal' && w < 10){ mul *= 0.7; r.early = true; }   // ไม่ได้ทำ OT บังคับครบ / กลับเร็ว
       if (sh==='pair'   && w < 8)   mul *= 0.7;                     // 0.75 × 0.7
     }
+    // พนักงาน: ค่าคอมฐานมาจากไฟล์ Excel (comBase) → คูณตามรูปแบบกะ (ผช 1 คน ×2 / ผช 2 คน ×1.5)
+    if (!isPh && r.comBase!=null){
+      r.com = Math.round(U.num(r.comBase)*mul*100)/100;
+      return;
+    }
     if (!r.comManual){
       r.com = (sh==='mobile2')
         ? 0.7*tierDaily(r.sales, r.branch) + 0.3*tierDaily(r.sales2, r.branch2)
@@ -1486,7 +1497,7 @@ const r=this.rows[i];
     const flags = this.computeFlags(this.rows);
 
     const totals={
-      sales:sum('sales')+sum('sales2'), cases:sum('cases'), ot:otT.ot, otNormal:otT.otNormal, otX15:otT.otX15, com:sum('com'), flags,
+      sales:sum('sales')+sum('sales2'), cases:sum('cases'), ot:otT.ot, otNormal:otT.otNormal, otX15:otT.otX15, otX2:otT.otX2, com:sum('com'), flags,
       avg: workedDays ? sum('sales')/workedDays : 0,
       avgCases: workedDays ? this.rows.filter(r=>U.num(r.sales)>0).reduce((a,r)=>a+U.num(r.cases),0)/workedDays : 0
     };
@@ -1501,9 +1512,10 @@ const r=this.rows[i];
     }
     U.setText('sumSales',U.money(totals.sales));
     U.setText('sumCases',totals.cases);
-    U.setText('sumOt', totals.otX15>0
-      ? `${totals.ot.toFixed(2)} (ปกติ ${totals.otNormal.toFixed(2)} + คนเดียว ${totals.otX15.toFixed(2)}×1.5)`
-      : totals.ot.toFixed(2));
+    { const parts=[`ปกติ ${totals.otNormal.toFixed(2)}`];
+      if (totals.otX15>0) parts.push(`${totals.otX15.toFixed(2)}×1.5`);
+      if (totals.otX2>0)  parts.push(`${totals.otX2.toFixed(2)}×2`);
+      U.setText('sumOt', parts.length>1 ? `${totals.ot.toFixed(2)} (${parts.join(' + ')})` : totals.ot.toFixed(2)); }
     this.rows.forEach((r,i)=>{ const fl=U.$$(`#dailyBody tr[data-i="${i}"] .day-flag`)[0];
       if (fl){ fl.hidden=!(r.allFlags||[]).length; fl.title=(r.allFlags||[]).join(' / '); } });
     U.setText('sumCom',U.money(totals.com));
@@ -1532,6 +1544,7 @@ r[f]=inp.value;
       } else if (f==='com'){
         r.com = U.num(inp.value);
         r.comManual = inp.value.trim()!=='';
+        r.comBase = null; // พิมพ์ค่าคอมเอง = ค่าสุดท้าย ไม่คูณตามกะ
       } else {
         r[f]=U.num(inp.value);
       }
@@ -1542,7 +1555,12 @@ r[f]=inp.value;
     body.addEventListener('change',(e)=>{
       const sel=e.target.closest('.branch-select, .shift-select, .branch2-select'); if(!sel) return;
       const tr=sel.closest('tr'); const i=+tr.dataset.i;
-      this.rows[i][sel.dataset.f || 'branch'] = sel.value;
+      const row=this.rows[i];
+      // ข้อมูลพนักงานเดิม (ก่อนมี comBase): ใช้ค่าคอมปัจจุบันหารตัวคูณกะเดิมเป็นฐาน
+      if (sel.dataset.f==='shift' && !this.isPharmRole() && row.comBase==null && row.comManual && U.num(row.com)>0){
+        row.comBase = U.num(row.com) / ((CONFIG.SHIFTS[this.shiftOf(row)]||{}).com || 1);
+      }
+      row[sel.dataset.f || 'branch'] = sel.value;
       this.recalc(i);
       if (sel.classList.contains('shift-select')) this.render(); else { this.refreshRow(i); this.summary(); }
       this.persist().catch(()=>{});
@@ -1760,7 +1778,7 @@ const sc=tr.querySelector('[data-f="shift"]'); if (sc) sc.value = this.shiftOf(r
       r.sales = pr.sales;
       r.cases = pr.cases;
       if (isStaff){
-        r.com = pr.com[colIndex] || 0;
+        r.com = r.comBase = pr.com[colIndex] || 0;
         r.comManual = true; // ค่าคอมมาจากไฟล์โดยตรง ไม่ให้ระบบคำนวณทับจากตารางขั้นคอม
       }
       this.recalc(i); // เภสัชกร: comManual ยังเป็น false อยู่ -> recalc จะคำนวณคอมจาก Tiers.daily(sales) ให้อัตโนมัติ
