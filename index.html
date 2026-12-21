@@ -2467,6 +2467,75 @@ const AdminLeave = {
     U.$('la_month').innerHTML = CONFIG.MONTH_LABELS_TH.map((m,i)=>`<option value="${i+1}" ${i+1===this.month?'selected':''}>${m}</option>`).join('');
     U.$('la_loadBtn').onclick = () => { this.year = U.num(U.$('la_year').value)||this.year; this.month = +U.$('la_month').value; this.load(); };
     U.$('la_month').onchange = () => { this.month = +U.$('la_month').value; this.renderTables(); };
+    ['la_staffBody','la_pharmBody'].forEach(id=>U.$(id).addEventListener('click', (e)=>{
+      const b = e.target.closest('[data-la-edit]'); if (!b || !IS_HR) return;
+      const p = this.rows.find(r=>String(this.personKey(r))===b.dataset.laEdit);
+      if (p) this.openEditor(p);
+    }));
+  },
+
+  esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+
+  /** HR/แอดมิน แก้ไขวันลา/วันหยุดของพนักงานรายคน (ทั้งปีที่เลือก)
+   *  บันทึกผ่าน Edge Function action 'leave-update' — เซิร์ฟเวอร์ต้องเช็คสิทธิ์ HR/แอดมินเองอีกชั้น */
+  openEditor(p){
+    if (!IS_HR) return;
+    const role = p.role==='pharmacist' ? 'pharmacist' : 'staff';
+    const rules = CONFIG.LEAVE_RULES[role];
+    const KL = CONFIG.OFF_LEFT_KEY;
+    const used = JSON.parse(JSON.stringify(p.leave_used || {}));
+    const canCarry = this.year <= CONFIG.CARRY_CHAIN_START_YEAR;
+    const carryVal = U.num(p.leave_carry) > 0 ? U.num(p.leave_carry) : '';
+    const v = (k,i) => { const x = (used[k]||[])[i]; return (x===null||x===undefined||x===0&&k!==KL) ? '' : x; };
+    const monthHead = CONFIG.MONTH_LABELS_TH.map(m=>`<th>${m}</th>`).join('');
+    const rowsHtml = rules.map(r=>{
+      const isAcc = r.key==='accum_holiday';
+      const line = (k, label, max) => `<tr><td style="text-align:left;white-space:nowrap">${label}</td>${
+        CONFIG.MONTH_LABELS_TH.map((_,i)=>`<td><input type="number" class="la-ed" data-k="${k}" data-m="${i}" min="0" ${max?`max="${max}"`:''} step="0.5" value="${v(k,i)}" style="width:52px"></td>`).join('')}</tr>`;
+      return isAcc
+        ? line(KL, r.label+' (+ เก็บเพิ่ม)', CONFIG.MONTHLY_OFF_DAYS) + line(r.key, r.label+' (− ใช้)')
+        : line(r.key, r.label);
+    }).join('');
+    const ov = document.createElement('div');
+    ov.className = 'exp-overlay';
+    ov.innerHTML = `
+      <div class="exp-dialog av-dialog" role="dialog" aria-label="แก้ไขวันลา" style="max-width:1000px">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+          <div class="exp-title">แก้ไขวันลา/วันหยุด — ${this.esc(p.full_name||'-')} (ปี ${this.year})</div>
+          <button class="btn small secondary" data-ed="close">✕</button>
+        </div>
+        ${canCarry ? `<label class="hint">วันหยุดสะสมยกมา (สิทธิ์ทั้งปี) <input type="number" data-ed="carry" min="0" step="1" value="${carryVal}" style="width:70px"></label>` : ''}
+        <div class="tbl-scroll"><table class="leave-grid"><thead><tr><th>รายการ</th>${monthHead}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        <label class="hint">เหตุผลการแก้ไข (บันทึกลงโน้ต HR)<input type="text" data-ed="reason" style="width:100%"></label>
+        <div style="display:flex; gap:8px; justify-content:flex-end">
+          <button class="btn small secondary" data-ed="close">ยกเลิก</button>
+          <button class="btn small" data-ed="save">บันทึก</button>
+        </div>
+      </div>`;
+    const close = () => ov.remove();
+    ov.addEventListener('click', async (e)=>{
+      if (e.target === ov || e.target.closest('[data-ed="close"]')) return close();
+      const sv = e.target.closest('[data-ed="save"]'); if (!sv) return;
+      const out = {};
+      Object.keys(used).forEach(k=>{ out[k] = used[k]; }); // เก็บ key อื่นที่ไม่ได้แสดงไว้เหมือนเดิม
+      ov.querySelectorAll('.la-ed').forEach(inp=>{
+        const k = inp.dataset.k, m = +inp.dataset.m;
+        if (!Array.isArray(out[k])) out[k] = Array(12).fill(k===KL ? null : 0);
+        out[k][m] = inp.value==='' ? (k===KL ? null : 0) : Math.max(0, U.num(inp.value));
+        if (k===KL && out[k][m]!==null) out[k][m] = Math.min(CONFIG.MONTHLY_OFF_DAYS, out[k][m]);
+      });
+      const payload = { user_id: p.id, year: this.year, leave_used: out };
+      if (canCarry){ const c = ov.querySelector('[data-ed="carry"]').value; payload.leave_carry = c==='' ? null : Math.max(0, U.num(c)); }
+      const reason = ov.querySelector('[data-ed="reason"]').value.trim();
+      if (!confirm(`ยืนยันบันทึกวันลาของ ${p.full_name||'-'} ปี ${this.year}?`)) return;
+      sv.disabled = true;
+      try{
+        await callFn(CONFIG.ADMIN_FN, { action:'leave-update', payload });
+        try{ await callFn(CONFIG.ADMIN_FN, { action:'notes-add', payload:{ body:`[แก้ไขวันลา ปี ${this.year}] ${reason||'(ไม่ระบุเหตุผล)'}`, subject_user_id: p.id } }); Notes._loaded=false; }catch(_){}
+        U.toast('บันทึกวันลาแล้ว','ok'); close(); this.load();
+      }catch(err){ sv.disabled=false; U.toast('บันทึกไม่สำเร็จ: '+err.message,'error'); }
+    });
+    document.body.appendChild(ov);
   },
 
   ensureLoaded(){ if (!this._loaded) this.load(); },
@@ -2488,12 +2557,12 @@ const AdminLeave = {
     const genderTh = showGender ? '<th rowspan="2">เพศ</th>' : '';
     const baseCols = showGender ? 3 : 2;
 
-    U.$(head1Id).innerHTML = '<th rowspan="2" style="text-align:left">ชื่อ</th>' + genderTh + '<th rowspan="2">วันที่เริ่มงาน</th>' +
+    U.$(head1Id).innerHTML = (IS_HR ? '<th rowspan="2">แก้ไข</th>' : '') + '<th rowspan="2" style="text-align:left">ชื่อ</th>' + genderTh + '<th rowspan="2">วันที่เริ่มงาน</th>' +
       rules.map(r=>`<th colspan="2" class="month-sep">${r.label}</th>`).join('');
     U.$(head2Id).innerHTML = rules.map(()=>`<th class="month-sep">ใช้</th><th>คงเหลือ</th>`).join('');
 
     if (!people.length){
-      U.$(bodyId).innerHTML = `<tr><td colspan="${baseCols+rules.length*2}" class="hint" style="text-align:center">ไม่มีข้อมูล</td></tr>`;
+      U.$(bodyId).innerHTML = `<tr><td colspan="${baseCols+(IS_HR?1:0)+rules.length*2}" class="hint" style="text-align:center">ไม่มีข้อมูล</td></tr>`;
       return;
     }
 
@@ -2513,6 +2582,7 @@ const built = LeaveCalc.build(role, p.start_date, carry, p.leave_used, this.year
         return `<td class="month-sep">${used}</td><td class="leave-remain${remain<0?' neg':''}">${remain}${isAcc && this.month===12 && d.cashout>0 ? ` <span class="hint">(แลกเงิน ${d.cashout} วัน)</span>` : ''}</td>`;
       }).join('');
       return `<tr>
+        ${IS_HR ? `<td><button class="btn small secondary" data-la-edit="${this.esc(this.personKey(p))}">✏️</button></td>` : ''}
         <td>${p.full_name||'-'}</td>
         ${genderTd}
         <td>${p.start_date ? Leave.formatDate(p.start_date) : '-'}</td>
