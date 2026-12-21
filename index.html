@@ -176,6 +176,9 @@ table.leave-grid .leave-pair input[type="number"]{width:38px; padding:4px 2px}
 
   #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
+.la-edit-col{width:1%; white-space:nowrap; padding:2px 4px !important; text-align:center}
+.la-edit-btn{border:1px solid var(--line,#ddd); background:transparent; border-radius:6px; padding:1px 5px; font-size:13px; line-height:1.4; cursor:pointer}
+.la-edit-btn:hover{background:#eef2ff}
 .exp-overlay{position:fixed; inset:0; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px}
 .exp-dialog{background:#fff; color:#111; border-radius:12px; padding:18px; width:100%; max-width:340px; display:flex; flex-direction:column; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .exp-title{font-weight:700; font-size:17px}
@@ -2557,7 +2560,7 @@ const AdminLeave = {
     const genderTh = showGender ? '<th rowspan="2">เพศ</th>' : '';
     const baseCols = showGender ? 3 : 2;
 
-    U.$(head1Id).innerHTML = (IS_HR ? '<th rowspan="2">แก้ไข</th>' : '') + '<th rowspan="2" style="text-align:left">ชื่อ</th>' + genderTh + '<th rowspan="2">วันที่เริ่มงาน</th>' +
+    U.$(head1Id).innerHTML = (IS_HR ? '<th rowspan="2" class="la-edit-col">แก้ไข</th>' : '') + '<th rowspan="2" style="text-align:left">ชื่อ</th>' + genderTh + '<th rowspan="2">วันที่เริ่มงาน</th>' +
       rules.map(r=>`<th colspan="2" class="month-sep">${r.label}</th>`).join('');
     U.$(head2Id).innerHTML = rules.map(()=>`<th class="month-sep">ใช้</th><th>คงเหลือ</th>`).join('');
 
@@ -2582,7 +2585,7 @@ const built = LeaveCalc.build(role, p.start_date, carry, p.leave_used, this.year
         return `<td class="month-sep">${used}</td><td class="leave-remain${remain<0?' neg':''}">${remain}${isAcc && this.month===12 && d.cashout>0 ? ` <span class="hint">(แลกเงิน ${d.cashout} วัน)</span>` : ''}</td>`;
       }).join('');
       return `<tr>
-        ${IS_HR ? `<td><button class="btn small secondary" data-la-edit="${this.esc(this.personKey(p))}">✏️</button></td>` : ''}
+        ${IS_HR ? `<td class="la-edit-col"><button class="la-edit-btn" title="แก้ไขวันลา" data-la-edit="${this.esc(this.personKey(p))}">✏️</button></td>` : ''}
         <td>${p.full_name||'-'}</td>
         ${genderTd}
         <td>${p.start_date ? Leave.formatDate(p.start_date) : '-'}</td>
