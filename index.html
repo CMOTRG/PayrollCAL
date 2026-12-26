@@ -205,6 +205,35 @@ body.no-branch-col .col-branch{display:none}
 #dailyBody tr.row-away td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .away-tag{display:inline-block; font-size:11px; padding:1px 6px; border-radius:999px; background:#fde68a; color:#92400e; margin-top:3px; white-space:nowrap}
 @media (max-width:640px){ .daily-panel .row > label{min-width:0; width:100%} }
+/* ---- หน้าย่อย (เฉพาะเมนู ผู้ดูแลระบบ และ สรุปวันลา) ---- */
+.sub-off{display:none !important}
+.page-title{margin:0 0 12px; font-size:20px}
+.month-picker{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600}
+.subtabs{display:flex; flex-wrap:wrap; gap:4px; padding-bottom:12px; margin-bottom:16px; border-bottom:2px solid var(--pri)}
+.subtabs button{min-height:42px; padding:8px 16px; border:none; border-radius:6px; background:#e2e8f0; color:#334155; font-size:13.5px; font-weight:600; cursor:pointer}
+.subtabs button:hover{background:#cbd5e1}
+.subtabs button.active{background:var(--pri); color:#fff}
+.sub-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px}
+.sub-head h3{margin:0}
+.sub-head .row{margin:0}
+.chips{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; font-size:13.5px}
+.chip{min-height:34px; padding:5px 13px; border:1px solid #cbd5e1; border-radius:18px; background:#fff; color:#334155; font-size:13px; cursor:pointer}
+.chip.active{border-color:var(--pri); background:var(--pri-soft); color:#3730a3; font-weight:700}
+.neat-table{border:1px solid var(--line); border-radius:8px; border-collapse:separate; border-spacing:0}
+.neat-table th,.neat-table td{text-align:left; padding:8px 10px}
+.neat-table thead th{background:#f1f5f9; color:#475569}
+.neat-table .amt{text-align:right}
+.neat-table tr:last-child td{border-bottom:none}
+.neat-table tr.sum td{background:var(--pri-soft); font-weight:700}
+.neat-table select,.neat-table input[type=date]{width:100%; min-height:36px; padding:5px 6px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--txt); font-size:13px; text-align:left}
+.neat-table input[type=checkbox]{width:18px; height:18px; accent-color:var(--pri)}
+#adminUserTable{min-width:940px}
+#adminUserTable th,#adminUserTable td{padding:8px 6px}
+#adminUserTable .btn{padding:6px 8px}
+.u-name{font-weight:600}
+.u-mail{font-size:12px; color:var(--muted)}
+.f-input{min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--txt); font-size:13.5px}
+#branchTierBody{grid-template-columns:1fr; max-width:680px}
 </style>
 </head>
 <body>
@@ -272,7 +301,6 @@ body.no-branch-col .col-branch{display:none}
       <button data-tab="tiers"  class="pharm-strict"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-11M12 6V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>ตั้งค่าคอมมิชชั่น</button>
       <button data-tab="leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>วันลา/วันหยุด</button>
       <button data-tab="leaveadmin" class="hr-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h8M8 18h5"/></svg>สรุปวันลา</button>
-      <button data-tab="notes" class="hr-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>โน้ต HR</button>
       <button data-tab="bsales" class="bsales-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>ส่งยอดขายสาขา</button>
       <button data-tab="admin"  class="admin-only"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>ผู้ดูแลระบบ</button>
     </div>
@@ -285,7 +313,7 @@ body.no-branch-col .col-branch{display:none}
 
   <main class="main-content">
     <div class="content-topbar">
-      <input type="month" id="dataMonth" class="btn small">
+      <label class="month-picker">เดือน <input type="month" id="dataMonth" class="btn small"></label>
     </div>
 
   <div class="row self-name-only" id="editNameRow">
@@ -543,20 +571,19 @@ body.no-branch-col .col-branch{display:none}
   </section>
 
   <!-- ---------- TAB: สรุปวันลา (HR/แอดมิน) — แยกจากวันลาส่วนตัว ไม่ทับข้อมูลของผู้ดูแลเอง ---------- -->
-  <section id="tab-leaveadmin" class="tab card hide">
-    <h3>สรุปวันลา / วันหยุด (HR)</h3>
+  <section id="tab-leaveadmin" class="tab hide">
+    <h3 class="page-title">สรุปวันลา</h3>
+    <nav class="subtabs" data-sub-for="leaveadmin" aria-label="หน้าย่อยสรุปวันลา">
+      <button type="button" data-sub="staff">วันลา พนักงาน/ผู้ช่วย</button>
+      <button type="button" data-sub="pharm">วันลา เภสัชกร</button>
+      <button type="button" data-sub="nstaff">โน้ต พนักงาน/ผู้ช่วย</button>
+      <button type="button" data-sub="npharm">โน้ต เภสัชกร</button>
+      <button type="button" data-sub="ngen">โน้ตทั่วไป</button>
+    </nav>
     <!-- มุมมองผู้ดูแลระบบ: รวมวันลาของทุกคนตามเดือนที่เลือก -->
     <div id="leaveAdminView">
-      <p class="hint">ภาพรวมวันลา/วันหยุดของพนักงานและเภสัชกรทุกคน — เลือกปีและเดือนที่ต้องการดู</p>
-      <div class="row">
-        <label class="hint" style="margin:0">ปี</label>
-        <input type="number" id="la_year" style="width:90px" class="role-select">
-        <label class="hint" style="margin:0">เดือน</label>
-        <select id="la_month" class="role-select"></select>
-        <button class="btn small" id="la_loadBtn">โหลดข้อมูล</button>
-      </div>
-
-      <h3 style="margin-top:18px">พนักงาน/ผู้ช่วย</h3>
+      <div class="card" data-subpage="staff">
+      <div class="sub-head"><h3>สรุปวันลา พนักงาน/ผู้ช่วย <span class="hint" data-cur-month></span></h3></div>
       <div class="tbl-scroll">
         <table class="leave-grid">
           <thead><tr id="la_staffHead1"></tr><tr id="la_staffHead2"></tr></thead>
@@ -564,34 +591,39 @@ body.no-branch-col .col-branch{display:none}
         </table>
       </div>
 
-      <h3 style="margin-top:18px">เภสัชกร</h3>
+      </div>
+      <div class="card" data-subpage="pharm">
+      <div class="sub-head"><h3>สรุปวันลา เภสัชกร <span class="hint" data-cur-month></span></h3></div>
       <div class="tbl-scroll">
         <table class="leave-grid">
           <thead><tr id="la_pharmHead1"></tr><tr id="la_pharmHead2"></tr></thead>
           <tbody id="la_pharmBody"></tbody>
         </table>
       </div>
+      </div>
     </div>
-  </section>
 
-  <!-- ---------- TAB: โน้ต HR/แอดมิน — เห็นเฉพาะ HR และแอดมิน ---------- -->
-  <section id="tab-notes" class="tab card hide">
-    <h3>โน้ต HR / แอดมิน</h3>
-    <p class="hint">บันทึกภายในที่เห็นเฉพาะ HR และผู้ดูแลระบบ — พนักงานทั่วไปมองไม่เห็น เลือก "ทั่วไป" หรือผูกกับพนักงานรายคนได้</p>
-    <div class="row" style="align-items:flex-start">
-      <select id="nt_subject" class="role-select"></select>
-      <textarea id="nt_body" rows="2" style="flex:1;min-width:220px" placeholder="เช่น ขอลาล่วงหน้า 15 พ.ย. / แจ้งเปลี่ยนกะ"></textarea>
-      <button class="btn small" id="nt_addBtn" type="button">เพิ่มโน้ต</button>
-    </div>
-    <div class="row">
-      <label class="hint" style="margin:0">กรอง</label>
-      <select id="nt_filter" class="role-select"></select>
-    </div>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th>วันที่</th><th>เรื่องของ</th><th style="text-align:left">โน้ต</th><th>ผู้บันทึก</th><th></th></tr></thead>
-        <tbody id="nt_body_rows"></tbody>
-      </table>
+    <!-- โน้ต HR: ใช้ชุดเดียวกัน 3 หน้าย่อย แยกกลุ่มด้วย Notes.group -->
+    <div data-subpage="nstaff npharm ngen">
+      <div class="card">
+        <h3 id="nt_addTitle">เพิ่มโน้ต</h3>
+        <p class="hint">เห็นเฉพาะ HR และผู้ดูแลระบบ พนักงานทั่วไปมองไม่เห็น</p>
+        <div class="row" style="align-items:flex-start; margin-bottom:0">
+          <select id="nt_subject" class="role-select" aria-label="เรื่องของ"></select>
+          <textarea id="nt_body" rows="2" class="f-input" style="flex:1;min-width:220px;font-family:inherit" aria-label="ข้อความโน้ต" placeholder="เช่น ขอลาล่วงหน้า 15 พ.ย. / แจ้งเปลี่ยนกะ"></textarea>
+          <button class="btn small" id="nt_addBtn" type="button">เพิ่มโน้ต</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sub-head"><h3 id="nt_listTitle">โน้ต</h3>
+          <label class="hint" id="nt_filterWrap">กรอง <select id="nt_filter" class="role-select"></select></label></div>
+        <div class="tbl-scroll">
+          <table class="neat-table">
+            <thead><tr><th>วันที่</th><th>เรื่องของ</th><th>โน้ต</th><th>ผู้บันทึก</th><th></th></tr></thead>
+            <tbody id="nt_body_rows"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -601,7 +633,7 @@ body.no-branch-col .col-branch{display:none}
     <p class="hint">เลือกสาขา + เดือน แล้วแนบไฟล์ Excel (คอลัมน์ A = วันที่, B = ยอดขาย, C = จำนวนเคส) ระบบจะหาแถวของเดือนที่เลือกจากทุกแผ่นงานให้เอง ตรวจตัวเลขก่อนกด "ส่งให้แอดมิน" — ส่งซ้ำเดือนเดิมจะแทนที่ของเดิม</p>
     <div class="row">
       <select id="bs_branch" class="role-select"></select>
-      <input type="month" id="bs_month" class="btn small">
+      <strong data-cur-month></strong>
       <input type="file" id="bs_file" accept=".xlsx,.xls">
       <button class="btn small" id="bs_sendBtn" type="button" disabled>ส่งให้แอดมิน</button>
     </div>
@@ -622,7 +654,7 @@ body.no-branch-col .col-branch{display:none}
     <div class="admin-only" style="margin-top:24px">
       <h3>สรุปยอดขายทุกสาขา (แอดมิน)</h3>
       <div class="row">
-        <input type="month" id="bs_adminMonth" class="btn small">
+        <strong data-cur-month></strong>
         <button class="btn small secondary" id="bs_reloadBtn" type="button">โหลดใหม่</button>
       </div>
       <div class="tbl-scroll">
@@ -636,53 +668,74 @@ body.no-branch-col .col-branch{display:none}
   </section>
 
   <!-- ---------- TAB: ADMIN ---------- -->
-  <section id="tab-admin" class="tab card hide">
-    <h3>ผู้ดูแลระบบ</h3>
+  <section id="tab-admin" class="tab hide">
+    <h3 class="page-title">ผู้ดูแลระบบ</h3>
+    <nav class="subtabs" data-sub-for="admin" aria-label="หน้าย่อยผู้ดูแลระบบ">
+      <button type="button" data-sub="users">รายชื่อพนักงาน</button>
+      <button type="button" data-sub="rates">ค่าคอมรายวันตามสาขา</button>
+      <button type="button" data-sub="total" class="salary-access-only hide">สรุปเงินเดือนรวมรายเดือน</button>
+      <button type="button" data-sub="code">โค้ดลับเภสัชกร</button>
+    </nav>
 
-    <div class="row">
-      <strong>เปลี่ยนโค้ดลับเภสัชกร</strong>
-      <input type="text" id="ad_newCode" placeholder="โค้ดลับใหม่">
-      <button class="btn small" id="ad_saveCodeBtn">บันทึก</button>
-    </div>
-
-    <div class="row" style="margin-bottom:8px">
-      <strong>กรองตามสาขา</strong>
-      <select id="ad_branchFilter"><option value="">ทุกสาขา</option></select>
-      <span class="hint" id="ad_branchCount"></span>
-    </div>
-    <div class="tbl-scroll">
-      <table>
-        <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>ตำแหน่งงาน</th><th>สิทธิ์พิเศษ</th><th>สาขา</th><th>เพศ</th><th>วันที่เริ่มงาน</th><th>รีเซ็ตรหัสผ่าน</th><th class="salary-access-only hide">ดูเงินเดือนรวม</th></tr></thead>
-        <tbody id="userListBody"></tbody>
-      </table>
-    </div>
-    <p class="hint">วันที่เริ่มงานมีผลต่อการคำนวณสิทธิ์วันลาที่ผูกอายุงานของพนักงาน/ผู้ช่วยและเภสัชกร (แท็บ "วันลา/วันหยุด") — กรอกแล้วกด Enter หรือคลิกออกจากช่องเพื่อบันทึก / สาขาประจำ: เลือกแล้วบันทึกทันที ใช้กรองรายชื่อและแสดงในสรุปเงินเดือน (ตัวกรองสาขามีผลกับสรุปเงินเดือนและไฟล์ Excel ด้วย) / เพศมีผลต่อการแสดงสิทธิ์ลาคลอด (หญิง) และลาอุปสมบท (ชาย) ของพนักงาน/ผู้ช่วยและเภสัชกร — เลือกแล้วบันทึกทันที / ประเภทเภสัชกร (สาขา/โมบาย) แต่ละคนตั้งเองที่แท็บ "ตั้งค่าคอมมิชชั่น"</p>
-
-    <div class="tier-section" style="margin-top:14px">
-      <div class="tier-section-head">
-        <h4>ค่าคอมรายวันตามสาขา <span class="hint">(สำหรับเภสัชโมบาย — แต่ละสาขาตั้งขั้นอิสระ)</span></h4>
+    <div class="card" data-subpage="users">
+      <div class="sub-head">
+        <h3>รายชื่อพนักงาน <span class="hint" id="ad_branchCount"></span></h3>
+        <label class="hint">ค้นหา <input type="search" id="ad_search" class="f-input" placeholder="ชื่อหรืออีเมล"></label>
       </div>
-      <div class="row" id="branchPickerRow" style="margin-bottom:10px"></div>
-      <div class="tier-head-btns" style="margin-bottom:8px">
-        <button type="button" class="btn small secondary tier-add-btn" id="branchTierAddBtn">+ เพิ่มขั้น</button>
-        <button type="button" class="btn small secondary tier-clear-btn" id="branchTierClearBtn">ล้างค่า</button>
+      <div class="chips" data-branch-chips role="group" aria-label="กรองตามสาขา"></div>
+      <div class="tbl-scroll">
+        <table class="neat-table" id="adminUserTable">
+          <thead><tr><th>ชื่อ / อีเมล</th><th>ตำแหน่งงาน</th><th>สิทธิ์พิเศษ</th><th>สาขา</th><th>เพศ</th><th>วันที่เริ่มงาน</th><th class="salary-access-only hide">ดูเงินเดือนรวม</th><th>รหัสผ่าน</th></tr></thead>
+          <tbody id="userListBody"></tbody>
+        </table>
+      </div>
+      <p class="hint">แก้ไขในตารางแล้วบันทึกทันที วันที่เริ่มงานและเพศมีผลต่อสิทธิ์วันลา ส่วนตัวกรองสาขาใช้ร่วมกับหน้าสรุปเงินเดือนรวมและไฟล์ Excel<br>
+      เลือกตำแหน่ง "เภสัชกรโมบาย" ระบบจะตั้งสาขาเป็นโมบายให้ แต่วิธีคิดค่าคอมแบบสาขา/โมบาย เภสัชกรแต่ละคนยังตั้งเองที่เมนู "ตั้งค่าคอมมิชชั่น"</p>
+    </div>
+
+    <div class="card" data-subpage="rates">
+      <h3>ค่าคอมรายวันตามสาขา</h3>
+      <p class="hint">ใช้กับเภสัชกรโมบาย และวันที่เภสัชกรสาขาไปช่วยสาขาอื่น แต่ละสาขาตั้งขั้นได้อิสระ</p>
+      <div class="chips" id="branchPickerRow" role="group" aria-label="เลือกสาขา"></div>
+      <div class="sub-head" style="max-width:680px; margin-bottom:0">
+        <strong id="branchTierTitle"></strong>
+        <div class="tier-head-btns">
+          <button type="button" class="btn small secondary tier-add-btn" id="branchTierAddBtn">+ เพิ่มขั้น</button>
+          <button type="button" class="btn small secondary tier-clear-btn" id="branchTierClearBtn">ล้างค่า</button>
+        </div>
       </div>
       <div class="tier-grid" id="branchTierBody"></div>
       <button class="btn small" id="branchTierSaveBtn" style="width:auto; margin-top:12px">บันทึกค่าคอมสาขานี้</button>
     </div>
 
-    <div id="salarySummaryBox" class="salary-access-only hide">
-    <div class="row" style="margin-top:14px">
-      <strong>สรุปเงินเดือนรวมรายเดือน</strong>
-      <input type="month" id="ad_month">
-      <button class="btn small" id="ad_loadSummaryBtn">ดึงข้อมูล</button>
-      <button class="btn small secondary" id="ad_exportSummaryBtn">ส่งออก Excel</button>
-      <span class="hint" id="ad_summaryStamp" style="margin:0"></span>
+    <div data-subpage="total">
+    <div id="salarySummaryBox" class="card salary-access-only hide">
+      <div class="sub-head">
+        <h3>สรุปเงินเดือนรวมรายเดือน <span class="hint" data-cur-month></span></h3>
+        <div class="row">
+          <button class="btn small" id="ad_loadSummaryBtn">ดึงข้อมูล</button>
+          <button class="btn small secondary" id="ad_exportSummaryBtn">ส่งออก Excel</button>
+        </div>
+      </div>
+      <p class="hint" id="ad_summaryStamp"></p>
+      <div class="chips" data-branch-chips role="group" aria-label="กรองตามสาขา"></div>
+      <div class="tbl-scroll">
+        <table class="neat-table">
+          <thead><tr><th>ชื่อ</th><th>สาขา</th><th>ประเภท</th><th class="amt">เงินเดือนสุทธิ (บาท)</th><th></th></tr></thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
     </div>
-    <table>
-      <thead><tr><th>ชื่อ</th><th>สาขา</th><th>ประเภท</th><th>เงินเดือนสุทธิ</th><th></th></tr></thead>
-      <tbody id="summaryBody"></tbody>
-    </table>
+    </div>
+
+    <div class="card" data-subpage="code">
+      <h3>โค้ดลับเภสัชกร</h3>
+      <p class="hint">โค้ดที่เภสัชกรต้องกรอกตอนสมัครสมาชิก</p>
+      <div class="row">
+        <label for="ad_newCode"><strong>โค้ดลับใหม่</strong></label>
+        <input type="text" id="ad_newCode" class="f-input">
+        <button class="btn small" id="ad_saveCodeBtn">บันทึก</button>
+      </div>
     </div>
   </section>
   </main>
@@ -832,6 +885,8 @@ const U = {
   $ : (id) => document.getElementById(id),
   $$ : (sel, root=document) => [...root.querySelectorAll(sel)],
   num: (v) => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g,'')); return Number.isFinite(n) ? n : 0; },
+  /** วันเวลาแบบ ค.ศ. เสมอ (dd/mm/yyyy hh:mm) */
+  dateTimeCE: (v) => new Date(v).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''),
   money: (n) => U.num(n).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}),
   val: (id) => U.num(U.$(id)?.value),
   setVal: (id,v) => { const el=U.$(id); if(el) el.value=v; },
@@ -1195,10 +1250,11 @@ const BranchTiers = {
   renderPicker(){
     const row = U.$('branchPickerRow');
     row.innerHTML = CONFIG.BRANCHES.map(b=>
-      `<button type="button" class="btn small ${+b===+this.selected?'':'secondary'}" data-branch="${b}">สาขา ${b}</button>`
+      `<button type="button" class="chip ${+b===+this.selected?'active':''}" data-branch="${b}">สาขา ${b}</button>`
     ).join('');
   },
   renderGrid(){
+    U.setText('branchTierTitle', `ขั้นค่าคอม สาขา ${this.selected}`);
     Tiers.renderTable('branchTierBody', this.listFor(this.selected));
   },
   render(){
@@ -2465,11 +2521,16 @@ const AdminLeave = {
     return out;
   },
 
+  /** รับเดือนจากช่องเลือกเดือนมุมขวาบน — เปลี่ยนปีต้องล้างของเดิมก่อน กันแก้ไข/บันทึกข้อมูลข้ามปี */
+  setMonth(ym){
+    const [y,m] = ym.split('-').map(Number);
+    const yearChanged = y !== this.year;
+    this.year = y; this.month = m;
+    if (yearChanged){ this._loaded = false; this.rows = []; }
+    if (this._loaded || yearChanged) this.renderTables();
+  },
+
   bindControls(){
-    U.$('la_year').value = this.year;
-    U.$('la_month').innerHTML = CONFIG.MONTH_LABELS_TH.map((m,i)=>`<option value="${i+1}" ${i+1===this.month?'selected':''}>${m}</option>`).join('');
-    U.$('la_loadBtn').onclick = () => { this.year = U.num(U.$('la_year').value)||this.year; this.month = +U.$('la_month').value; this.load(); };
-    U.$('la_month').onchange = () => { this.month = +U.$('la_month').value; this.renderTables(); };
     ['la_staffBody','la_pharmBody'].forEach(id=>U.$(id).addEventListener('click', (e)=>{
       const b = e.target.closest('[data-la-edit]'); if (!b || !IS_HR) return;
       const p = this.rows.find(r=>String(this.personKey(r))===b.dataset.laEdit);
@@ -2545,9 +2606,13 @@ const AdminLeave = {
 
   async load(){
     try{
-      this.rows = await callFn(CONFIG.ADMIN_FN, { action:'leave-summary', payload:{ year:String(this.year) } });
-      this.priorUsedTotals = await this.loadPriorUsedTotals(this.rows);
-      this.carryAuto = await this.loadCarryAuto(this.rows);
+      const year = this.year;
+      const rows = await callFn(CONFIG.ADMIN_FN, { action:'leave-summary', payload:{ year:String(year) } });
+      if (year !== this.year) return; // เปลี่ยนปีระหว่างโหลด — ทิ้งผลเก่า
+      const prior = await this.loadPriorUsedTotals(rows);
+      const carry = await this.loadCarryAuto(rows);
+      if (year !== this.year) return;
+      this.rows = rows; this.priorUsedTotals = prior; this.carryAuto = carry;
       this._loaded = true;
       this.renderTables();
     }catch(err){ U.toast('โหลดข้อมูลวันลาไม่สำเร็จ: '+err.message, 'error'); }
@@ -2586,7 +2651,7 @@ const built = LeaveCalc.build(role, p.start_date, carry, p.leave_used, this.year
       }).join('');
       return `<tr>
         ${IS_HR ? `<td class="la-edit-col"><button class="la-edit-btn" title="แก้ไขวันลา" data-la-edit="${this.esc(this.personKey(p))}">✏️</button></td>` : ''}
-        <td>${p.full_name||'-'}</td>
+        <td>${this.esc(p.full_name||'-')}</td>
         ${genderTd}
         <td>${p.start_date ? Leave.formatDate(p.start_date) : '-'}</td>
         ${cells}
@@ -2648,28 +2713,57 @@ const LeavePolicy = {
 };
 
 const Notes = {
-  _loaded:false, notes:[], people:[],
+  _loaded:false, notes:[], people:[], roles:{}, group:'staff',
+  LABEL:{ staff:'พนักงาน/ผู้ช่วย', pharmacist:'เภสัชกร', general:'ทั่วไป' },
   esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
   ensureLoaded(){ if (!this._loaded) this.load(); },
+  show(group){
+    if (group !== this.group){ this.group = group; U.$('nt_subject').value = ''; U.$('nt_filter').value = '*'; }
+    if (this._loaded) this.renderControls();
+    this.ensureLoaded();
+  },
+  /** กลุ่มของคนคนหนึ่ง — ไม่รู้ตำแหน่งงาน (เช่น บัญชีแอดมินแบบเก่า/คนที่ถูกลบ) ให้อยู่ "ทั่วไป" โน้ตจะได้ไม่หาย */
+  groupOf(id){ const r = id && this.roles[id]; return r==='staff' || r==='pharmacist' ? r : 'general'; },
   async load(){
     try{
       const d = await callFn(CONFIG.ADMIN_FN, { action:'notes-list' });
-      this.notes = d.notes || []; this.people = d.people || []; this._loaded = true;
-      const opts = `<option value="">ทั่วไป</option>` + this.people.map(p=>`<option value="${p.id}">${this.esc(p.full_name||'-')}</option>`).join('');
-      const keepS = U.$('nt_subject').value, keepF = U.$('nt_filter').value;
-      U.$('nt_subject').innerHTML = opts; U.$('nt_subject').value = keepS || '';
-      U.$('nt_filter').innerHTML = `<option value="*">ทั้งหมด</option>` + opts; U.$('nt_filter').value = keepF || '*';
-      this.render();
+      // ตำแหน่งงานใช้จาก leave-summary เพราะ HR เรียกได้ (list-users เรียกได้เฉพาะแอดมิน)
+      let staff = AdminLeave.rows;
+      if (!staff.length){
+        try{ staff = await callFn(CONFIG.ADMIN_FN, { action:'leave-summary', payload:{ year:String(AdminLeave.year) } }); }
+        catch(err){ staff = []; U.toast('แยกกลุ่มโน้ตไม่สำเร็จ แสดงทั้งหมดไว้ที่ "โน้ตทั่วไป" ก่อน: '+err.message,'warn'); }
+      }
+      this.notes = d.notes || []; this.people = d.people || [];
+      this.roles = {};
+      this.people.forEach(p=>{ if (p.role) this.roles[p.id] = p.role; });
+      staff.forEach(p=>{ this.roles[AdminLeave.personKey(p)] = p.role; });
+      this._loaded = true;
+      this.renderControls();
     }catch(err){ U.toast('โหลดโน้ตไม่สำเร็จ: '+err.message,'error'); }
   },
+  renderControls(){
+    const g = this.group, general = g==='general';
+    const mine = this.people.filter(p=>this.groupOf(p.id)===g);
+    const opts = mine.map(p=>`<option value="${p.id}">${this.esc(p.full_name||'-')}</option>`).join('');
+    const S = U.$('nt_subject'), F = U.$('nt_filter'), keepS = S.value, keepF = F.value;
+    S.innerHTML = `<option value="">${general ? 'ทั่วไป' : '-- เลือกชื่อ --'}</option>` + opts;
+    F.innerHTML = `<option value="*">ทุกคน</option>` + (general ? '<option value="">ทั่วไป</option>' : '') + opts;
+    S.value = keepS; if (S.selectedIndex < 0) S.value = '';
+    F.value = keepF; if (F.selectedIndex < 0) F.value = '*';
+    S.classList.toggle('hide', general && !mine.length);
+    U.$('nt_filterWrap').classList.toggle('hide', general && !mine.length);
+    U.setText('nt_addTitle', general ? 'เพิ่มโน้ตทั่วไป' : 'เพิ่มโน้ต '+this.LABEL[g]);
+    U.setText('nt_listTitle', general ? 'โน้ตทั่วไป' : 'โน้ต '+this.LABEL[g]);
+    this.render();
+  },
   render(){
-    const f = U.$('nt_filter').value || '*';
+    const f = U.$('nt_filter').value;
     const nameOf = id => id ? (this.people.find(p=>p.id===id)?.full_name || '-') : 'ทั่วไป';
-    const list = this.notes.filter(n => f==='*' || (n.subject_user_id||'') === f);
+    const list = this.notes.filter(n => this.groupOf(n.subject_user_id)===this.group && (f==='*' || (n.subject_user_id||'')===f));
     U.$('nt_body_rows').innerHTML = list.length ? list.map(n=>`<tr>
-      <td>${new Date(n.created_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td>
+      <td style="white-space:nowrap">${U.dateTimeCE(n.created_at)}</td>
       <td>${this.esc(nameOf(n.subject_user_id))}</td>
-      <td style="text-align:left;white-space:pre-wrap">${this.esc(n.body)}</td>
+      <td style="white-space:pre-wrap">${this.esc(n.body)}</td>
       <td>${this.esc(n.author_name||'-')}</td>
       <td>${(n.author_id===CURRENT_USER.id || IS_ADMIN) ? `<button class="btn-reset" data-del-note="${n.id}">ลบ</button>` : ''}</td>
     </tr>`).join('') : `<tr><td colspan="5" class="hint">ยังไม่มีโน้ต</td></tr>`;
@@ -2679,6 +2773,7 @@ const Notes = {
     U.$('nt_addBtn').onclick = async () => {
       const body = U.$('nt_body').value.trim();
       if (!body) return U.toast('พิมพ์โน้ตก่อน','warn');
+      if (this.group!=='general' && !U.$('nt_subject').value) return U.toast('เลือกชื่อก่อน','warn');
       try{
         await callFn(CONFIG.ADMIN_FN, { action:'notes-add', payload:{ body, subject_user_id: U.$('nt_subject').value || null } });
         U.$('nt_body').value=''; U.toast('บันทึกโน้ตแล้ว','ok'); this.load();
@@ -2694,21 +2789,31 @@ const Notes = {
 };
 
 const Admin = {
-  ROLE_LABEL: { pharmacist:'เภสัชกรสาขา', staff:'พนักงาน/ผู้ช่วย', admin:'ผู้ดูแลระบบ (แบบเก่า)' },
+  ROLE_LABEL: { pharmacist:'เภสัชกรสาขา', mobile:'เภสัชกรโมบาย', staff:'พนักงาน/ผู้ช่วย', admin:'ผู้ดูแลระบบ (แบบเก่า)' },
+  shownRole(role, branch){ return role==='pharmacist' && branch==='mobile' ? 'mobile' : role; },
   ACCESS_LABEL: { '':'-', hr:'HR (ดูแลวันลา)', admin:'ผู้ดูแลระบบ' },
   GENDER_LABEL: { male:'ชาย', female:'หญิง' },
   BRANCHES: ['1','2','3','4','5','6','7','8','9','mobile'],
   branchLabel(b){ return !b ? '-' : (b==='mobile' ? 'โมบาย' : 'สาขา '+b); },
   _users: [],
   _branchMap(){ const m={}; (this._users||[]).forEach(u=>{ m[u.id]=u.branch||''; }); return m; },
+  _branch: '',   // ตัวกรองสาขา ใช้ร่วมกันระหว่างรายชื่อพนักงานกับสรุปเงินเดือนรวม
+  renderBranchChips(){
+    const items = [['','ทุกสาขา'], ...this.BRANCHES.map(b=>[b,this.branchLabel(b)]), ['none','ยังไม่ระบุสาขา']];
+    U.$$('[data-branch-chips]').forEach(el=>{
+      el.innerHTML = '<strong>กรองตามสาขา</strong>' + items.map(([v,l])=>
+        `<button type="button" class="chip ${v===this._branch?'active':''}" aria-pressed="${v===this._branch}" data-chip="${v}">${l}</button>`).join('');
+    });
+  },
   applyBranchFilter(){
-    const f = U.$('ad_branchFilter')?.value || '';
+    const f = this._branch, q = U.$('ad_search').value.trim().toLowerCase();
     let n=0;
     U.$('userListBody').querySelectorAll('tr[data-branch]').forEach(tr=>{
-      const show = !f || (f==='none' ? !tr.dataset.branch : tr.dataset.branch===f);
+      const okBranch = !f || (f==='none' ? !tr.dataset.branch : tr.dataset.branch===f);
+      const show = okBranch && (!q || tr.cells[0].textContent.toLowerCase().includes(q));
       tr.classList.toggle('hide', !show); if (show) n++;
     });
-    const c=U.$('ad_branchCount'); if (c) c.textContent = f ? `(${n} คน)` : '';
+    U.setText('ad_branchCount', `${n} คน`);
     this.renderSummary();
   },
 
@@ -2719,17 +2824,15 @@ const Admin = {
       const bOrder = b => { const i=this.BRANCHES.indexOf(b||''); return i<0 ? 99 : i; };
       list.sort((a,b)=> bOrder(a.branch)-bOrder(b.branch));
       this._users = list;
-      const fSel = U.$('ad_branchFilter');
-      if (fSel && fSel.options.length<=1){
-        fSel.innerHTML = '<option value="">ทุกสาขา</option>' + this.BRANCHES.map(b=>`<option value="${b}">${this.branchLabel(b)}</option>`).join('') + '<option value="none">ยังไม่ระบุสาขา</option>';
-      }
       U.$('userListBody').innerHTML = list.map(u=>{
         const isSelf = u.id === CURRENT_USER.id;
+        // "เภสัชกรโมบาย" ในหน้านี้ = ตำแหน่งเภสัชกร + สาขาโมบาย (ฐานข้อมูลยังเก็บ role 3 แบบเดิม)
+        const curRole = this.shownRole(u.role, u.branch);
         const roleCell = isSelf
-          ? `<span title="ไม่สามารถเปลี่ยนบทบาทของตัวเองได้">${this.ROLE_LABEL[u.role]||u.role}</span>`
-          : `<select class="role-select" data-role-user="${u.id}" data-prev="${u.role}">
-              ${(u.role==='admin' ? ['staff','pharmacist','admin'] : ['staff','pharmacist']).map(r=>
-                `<option value="${r}" ${r===u.role?'selected':''}>${this.ROLE_LABEL[r]}</option>`
+          ? `<span title="ไม่สามารถเปลี่ยนบทบาทของตัวเองได้">${this.ROLE_LABEL[curRole]||u.role}</span>`
+          : `<select class="role-select" data-role-user="${u.id}" data-prev="${curRole}">
+              ${(u.role==='admin' ? ['staff','pharmacist','mobile','admin'] : ['staff','pharmacist','mobile']).map(r=>
+                `<option value="${r}" ${r===curRole?'selected':''}>${this.ROLE_LABEL[r]}</option>`
               ).join('')}
             </select>`;
         const acc = u.access_level || '';
@@ -2748,17 +2851,17 @@ const Admin = {
               ${this.BRANCHES.map(b=>`<option value="${b}" ${u.branch===b?'selected':''}>${this.branchLabel(b)}</option>`).join('')}
             </select>`;
         return `<tr data-branch="${u.branch||''}">
-          <td>${u.full_name||'-'}</td><td>${u.email}</td><td>${roleCell}</td>
+          <td><div class="u-name">${Notes.esc(u.full_name||'-')}</div><div class="u-mail">${Notes.esc(u.email||'')}</div></td><td>${roleCell}</td>
           <td>${accessCell}</td>
           <td>${branchCell}</td>
           <td>${genderCell}</td>
           <td><input type="date" class="start-date-input" data-start-user="${u.id}" data-prev="${u.start_date||''}" value="${u.start_date||''}"></td>
-          <td><button class="btn-reset" data-reset-user="${u.id}">รีเซ็ตรหัสผ่าน</button></td>
           <td class="salary-access-only ${CAN_VIEW_SALARY?'':'hide'}">${
             u.is_admin && !isSelf
               ? `<input type="checkbox" data-salary-user="${u.id}" ${u.can_view_salary?'checked':''}>`
               : (u.is_admin && u.can_view_salary ? '✓' : '')
           }</td>
+          <td><button class="btn small secondary" data-reset-user="${u.id}">รีเซ็ต</button></td>
         </tr>`;
       }).join('');
       this.applyBranchFilter();
@@ -2768,15 +2871,14 @@ const Admin = {
   _branchOf(r){ return r.branch ?? this._branchMap()[r.user_id] ?? ''; },
   // แถวสรุปที่ผ่านตัวกรองสาขา เรียงตามสาขา (1..9, โมบาย, ไม่ระบุ) — เก็บ index เดิมไว้ใช้กับปุ่มดูรายละเอียด
   _summaryVisible(){
-    const f = U.$('ad_branchFilter')?.value || '';
+    const f = this._branch;
     const order = b => { const i=this.BRANCHES.indexOf(b); return i<0 ? 99 : i; };
     return (this._summary||[]).map((r,i)=>({r,i,b:this._branchOf(r)}))
       .filter(x=> !f || (f==='none' ? !x.b : x.b===f))
       .sort((a,b)=> order(a.b)-order(b.b) || a.i-b.i);
   },
   _summaryActive(){
-    const box=U.$('salarySummaryBox'), tab=U.$('tab-admin');
-    return CAN_VIEW_SALARY && !document.hidden && box && !box.classList.contains('hide') && tab && !tab.classList.contains('hide');
+    return CAN_VIEW_SALARY && !document.hidden && App.tab==='admin' && App.sub.admin==='total';
   },
   /** ยอดสุทธิในสรุปให้ตรงกับหน้า "ดูรายละเอียด": คำนวณใหม่จากข้อมูลเงินเดือนล่าสุดของแต่ละคน (ใช้สูตรเดียวกับ AdminView.salaryRows)
    *  แก้ปัญหายอดในตารางสรุปค้างค่าเก่า ขณะที่รายละเอียดแสดงยอดใหม่ */
@@ -2797,34 +2899,41 @@ const Admin = {
     await Promise.all(Array.from({length:Math.min(6,list.length)}, worker));
   },
   autoRefreshSummary(){ if (this._summaryActive()) this.loadSummary(true); },
+  /** เปลี่ยนเดือน: ล้างตารางเดิมก่อน กันเห็น/ส่งออกยอดของเดือนเก่าใต้ชื่อเดือนใหม่ */
+  monthChanged(){
+    this._summary=null; U.$('summaryBody').innerHTML=''; U.setText('ad_summaryStamp','');
+    if (this._summaryActive()) this.loadSummary(false);
+  },
   async loadSummary(silent){
-    const month=U.$('ad_month').value;
-    if (!month){ if (!silent) U.toast('เลือกเดือนก่อน','warn'); return; }
+    const month=App.month;
     if (this._summaryLoading) return;
     this._summaryLoading=true;
     const stamp=U.$('ad_summaryStamp');
     if (stamp && !silent) stamp.textContent='กำลังดึงข้อมูล…';
     try{
       const rows = await callFn(CONFIG.ADMIN_FN, { action:'salary-summary', payload:{month} });
-      if (U.$('ad_month').value !== month) return; // เปลี่ยนเดือนระหว่างโหลด — ทิ้งผลเก่า
+      if (App.month !== month) return; // เปลี่ยนเดือนระหว่างโหลด — ทิ้งผลเก่า
       await this.syncNetFromDetail(rows, month);
-      if (U.$('ad_month').value !== month) return;
+      if (App.month !== month) return;
       this._summary = rows;
       this.renderSummary();
       if (stamp) stamp.textContent='อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' (รีเฟรชอัตโนมัติทุก 1 นาที)';
     }catch(err){
       if (!silent) U.toast(err.message,'error');
       if (stamp) stamp.textContent='รีเฟรชไม่สำเร็จ: '+err.message;
-    }finally{ this._summaryLoading=false; }
+    }finally{
+      this._summaryLoading=false;
+      if (App.month !== month && this._summaryActive()) this.loadSummary(true); // เดือนเปลี่ยนระหว่างโหลด
+    }
   },
   renderSummary(){
     const body=U.$('summaryBody'); if (!body || !this._summary) return;
     const vis=this._summaryVisible();
     const total=vis.reduce((s,x)=>s+(+x.r.net||0),0);
     body.innerHTML = vis.map(({r,i,b})=>`
-          <tr><td>${Export._esc(r.full_name||'-')}${(r.flags||[]).length?` <span title="${Export._esc(r.flags.join('\n'))}" style="color:#d97706; cursor:help">⚠️ ${r.flags.length}</span>`:''}</td><td>${this.branchLabel(b)}</td><td>${r.role}</td><td class="amt">${U.money(r.net)}</td>
+          <tr><td>${Export._esc(r.full_name||'-')}${(r.flags||[]).length?` <span title="${Export._esc(r.flags.join('\n'))}" style="color:#d97706; cursor:help">⚠️ ${r.flags.length}</span>`:''}</td><td>${this.branchLabel(b)}</td><td>${this.ROLE_LABEL[this.shownRole(r.role,b)]||r.role}</td><td class="amt">${U.money(r.net)}</td>
           <td>${r.user_id?`<button class="btn small secondary" data-view-user="${i}">ดูรายละเอียด</button>`:''}</td></tr>`).join('')
-      + `<tr><td colspan="3"><strong>รวม ${vis.length} คน</strong></td><td class="amt"><strong>${U.money(total)}</strong></td><td></td></tr>`;
+      + `<tr class="sum"><td colspan="3"><strong>รวม ${vis.length} คน</strong></td><td class="amt"><strong>${U.money(total)}</strong></td><td></td></tr>`;
   },
 
   bind(){
@@ -2865,7 +2974,12 @@ const Admin = {
       }
     });
 
-    U.$('ad_branchFilter').onchange = () => this.applyBranchFilter();
+    this.renderBranchChips();
+    U.$$('[data-branch-chips]').forEach(el=>el.addEventListener('click', (e)=>{
+      const b=e.target.closest('[data-chip]'); if (!b) return;
+      this._branch = b.dataset.chip; this.renderBranchChips(); this.applyBranchFilter();
+    }));
+    U.$('ad_search').oninput = () => this.applyBranchFilter();
 
     // ตั้ง "สาขาประจำ" ของพนักงาน — เขียนผ่าน service role เท่านั้น (action 'set-branch')
     U.$('userListBody').addEventListener('change', async (e)=>{
@@ -2877,6 +2991,8 @@ const Admin = {
         sel.dataset.prev = branch;
         sel.closest('tr').dataset.branch = branch;
         const u=(this._users||[]).find(x=>x.id===userId); if (u) u.branch=branch;
+        const rs=sel.closest('tr').querySelector('[data-role-user]');
+        if (rs && u){ rs.value=this.shownRole(u.role, branch); rs.dataset.prev=rs.value; } // ช่องตำแหน่งให้ตรงกับสาขา
         U.toast('บันทึกสาขาแล้ว','ok');
         this.applyBranchFilter();
       }catch(err){ sel.value=prev; U.toast('บันทึกไม่สำเร็จ: '+err.message,'error'); }
@@ -2932,24 +3048,28 @@ const Admin = {
       const newRole=sel.value;
       if (newRole===prevRole) return;
 
-      const ok = confirm(`ยืนยันเปลี่ยนบทบาทเป็น "${this.ROLE_LABEL[newRole]}" ?`);
+      const ok = confirm(`ยืนยันเปลี่ยนตำแหน่งเป็น "${this.ROLE_LABEL[newRole]}" ?`);
       if (!ok){ sel.value = prevRole; return; }
 
       try{
-        await callFn(CONFIG.ADMIN_FN, { action:'set-role', payload:{ user_id:userId, role:newRole } });
-        sel.dataset.prev = newRole;
-        U.toast('เปลี่ยนบทบาทแล้ว','ok');
+        // โมบาย = role เภสัชกร + สาขาโมบาย; ออกจากโมบาย = ล้างสาขาโมบายให้เลือกสาขาใหม่
+        const realRole = newRole==='mobile' ? 'pharmacist' : newRole;
+        const wasRole  = prevRole==='mobile' ? 'pharmacist' : prevRole;
+        if (realRole !== wasRole) await callFn(CONFIG.ADMIN_FN, { action:'set-role', payload:{ user_id:userId, role:realRole } });
+        if (newRole==='mobile' || prevRole==='mobile')
+          await callFn(CONFIG.ADMIN_FN, { action:'set-branch', payload:{ user_id:userId, branch: newRole==='mobile' ? 'mobile' : '' } });
+        U.toast(prevRole==='mobile' ? 'เปลี่ยนตำแหน่งแล้ว — กรุณาเลือกสาขาใหม่' : 'เปลี่ยนตำแหน่งแล้ว','ok');
+        Notes._loaded = false; AdminLeave._loaded = false;
+        await this.loadUsers();
       }catch(err){
         sel.value = prevRole;
-        U.toast('เปลี่ยนบทบาทไม่สำเร็จ: '+err.message,'error');
+        U.toast('เปลี่ยนตำแหน่งไม่สำเร็จ: '+err.message,'error');
+        this.loadUsers(); // อาจสำเร็จไปบางส่วน — โหลดค่าจริงมาแสดง
       }
     });
 
     U.$('ad_loadSummaryBtn').onclick = () => this.loadSummary(false);
-    // รีเฟรชอัตโนมัติ: ตั้งเดือนปัจจุบันเป็นค่าเริ่มต้น / เปลี่ยนเดือนแล้วดึงทันที / ทุก 60 วินาทีขณะเปิดแท็บผู้ดูแลระบบ / กลับมาที่หน้าเว็บแล้วดึงใหม่
-    const mEl=U.$('ad_month');
-    if (!mEl.value){ const d=new Date(); mEl.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
-    mEl.addEventListener('change', ()=>this.loadSummary(false));
+    // รีเฟรชอัตโนมัติ: เปลี่ยนเดือนแล้วดึงทันที / ทุก 60 วินาทีขณะเปิดหน้าสรุปเงินเดือนรวม / กลับมาที่หน้าเว็บแล้วดึงใหม่
     setInterval(()=>this.autoRefreshSummary(), 60000);
     document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) this.autoRefreshSummary(); });
 
@@ -2958,7 +3078,7 @@ const Admin = {
     U.$('summaryBody').addEventListener('click', e=>{
       const b = e.target.closest('[data-view-user]'); if (!b) return;
       const r = (this._summary||[])[+b.dataset.viewUser];
-      if (r) Export.run(b, ()=>AdminView.open(r, U.$('ad_month').value));
+      if (r) Export.run(b, ()=>AdminView.open(r, App.month));
     });
   }
 };
@@ -3564,17 +3684,33 @@ const App = {
     };
   },
 
+  tab: '',
+  sub: {},   // หน้าย่อยล่าสุดของแต่ละเมนู เช่น { admin:'users', leaveadmin:'staff' }
+  NOTE_GROUP: { nstaff:'staff', npharm:'pharmacist', ngen:'general' },
   bindTabs(){
     U.$$('#tabNav button').forEach(btn=>{ btn.onclick = () => this.showTab(btn.dataset.tab); });
+    U.$$('.subtabs button').forEach(btn=>{ btn.onclick = () => this.showSub(btn.closest('.subtabs').dataset.subFor, btn.dataset.sub); });
+    try{ this.sub = JSON.parse(localStorage.getItem('lastSub')) || {}; }catch(_){ this.sub = {}; }
+  },
+  /** เปิดหน้าย่อย — ถ้าหน้าที่ขอไม่มีหรือไม่มีสิทธิ์เห็น ให้ไปหน้าแรกที่เห็นได้ */
+  showSub(tab, sub){
+    const btns = U.$$(`.subtabs[data-sub-for="${tab}"] button`).filter(b=>!b.classList.contains('hide'));
+    if (!btns.length) return;
+    if (!btns.some(b=>b.dataset.sub===sub)) sub = btns[0].dataset.sub;
+    this.sub[tab] = sub;
+    btns.forEach(b=>{ const on=b.dataset.sub===sub; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    U.$$(`#tab-${tab} [data-subpage]`).forEach(p=>p.classList.toggle('sub-off', !p.dataset.subpage.split(' ').includes(sub)));
+    if (tab==='leaveadmin'){ if (this.NOTE_GROUP[sub]) Notes.show(this.NOTE_GROUP[sub]); else AdminLeave.ensureLoaded(); }
+    if (tab==='admin') Admin.autoRefreshSummary();
+    try{ localStorage.setItem('lastSub', JSON.stringify(this.sub)); }catch(_){}
   },
   showTab(name){
+    this.tab = name;
     U.$$('#tabNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
     U.$$('.tab').forEach(s=>s.classList.add('hide'));
     U.$(`tab-${name}`)?.classList.remove('hide');
-    if (name === 'leaveadmin') AdminLeave.ensureLoaded();
-    if (name === 'notes') Notes.ensureLoaded();
+    this.showSub(name, this.sub[name]);
     if (name === 'bsales') BranchSales.ensureLoaded();
-    if (name === 'admin') Admin.autoRefreshSummary();
     try{ localStorage.setItem('lastTab', name); }catch(_){}
   },
   // จำแท็บล่าสุดที่เปิดไว้ (localStorage) กันปัญหารีเฟรชแล้วกระโดดกลับไปแท็บแรกของ role ทุกครั้ง
@@ -3590,14 +3726,32 @@ const App = {
     this.showTab(visible ? saved : fallback);
   },
 
+  /** ช่องเลือกเดือนช่องเดียว ใช้ร่วมกันทั้งเว็บ */
   bindMonthPicker(){
     const el = U.$('dataMonth');
     el.value = this.month;
+    this.syncMonth();
     el.onchange = async () => {
+      if (!/^\d{4}-\d{2}$/.test(el.value)){ el.value = this.month; return; } // กดล้างช่อง — คงเดือนเดิม
+      if (el.value === this.month) return;
       this.month = el.value;
-      await this.loadMonthData();
+      this.syncMonth();
+      Admin.monthChanged();
+      BranchSales.monthChanged();
+      if (this.tab==='leaveadmin') this.showSub('leaveadmin', this.sub.leaveadmin);
+      // เปลี่ยนเดือนรัวๆ: โหลดทีละรอบ รอบสุดท้ายเป็นเดือนล่าสุดเสมอ กันข้อมูลคนละเดือนทับกัน
+      if (this._monthBusy){ this._monthAgain = true; return; }
+      this._monthBusy = true;
+      try{ do{ this._monthAgain = false; await this.loadMonthData(); } while (this._monthAgain); }
+      catch(err){ U.toast('โหลดข้อมูลเดือนนี้ไม่สำเร็จ: '+(err?.message||err),'error'); return; }
+      finally{ this._monthBusy = false; }
       U.toast('เปลี่ยนไปดูข้อมูลเดือน '+this.month, 'ok');
     };
+  },
+  syncMonth(){
+    const label = BranchSales.thMonth(this.month);
+    U.$$('[data-cur-month]').forEach(el=>{ el.textContent = label; });
+    AdminLeave.setMonth(this.month);
   },
   async loadMonthData(){
 this.loading = true;
@@ -3664,11 +3818,12 @@ const BranchSales = {
     </tbody></table></div>`;
   },
   async readFile(){
-    const f=U.$('bs_file').files[0]; const month=U.$('bs_month').value;
+    const f=U.$('bs_file').files[0]; const month=App.month;
     this.parsed=null; U.$('bs_sendBtn').disabled=true;
     if (!f || !month){ U.$('bs_preview').innerHTML=''; return; }
     try{
       const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      if (App.month!==month) return; // เปลี่ยนเดือนระหว่างอ่านไฟล์
       const p=this.parse(wb, month);
       if (!p.day_count){ U.$('bs_preview').innerHTML=`<p class="hint">⚠️ ไม่พบแถวยอดขายของเดือน ${this.thMonth(month)} ในไฟล์นี้ — ตรวจว่าเลือกเดือนถูก และคอลัมน์ A เป็นวันที่</p>`; return; }
       p.file_name=f.name; this.parsed=p;
@@ -3677,7 +3832,7 @@ const BranchSales = {
     }catch(err){ U.toast('อ่านไฟล์ไม่สำเร็จ: '+err.message,'error'); }
   },
   async send(){
-    const p=this.parsed, branch=U.$('bs_branch').value, month=U.$('bs_month').value;
+    const p=this.parsed, branch=U.$('bs_branch').value, month=App.month;
     if (!(CURRENT_ROLE==='pharmacist'||IS_ADMIN)) return U.toast('ส่งได้เฉพาะเภสัชกร','warn');
     if (!p || !branch) return U.toast('เลือกสาขาและไฟล์ก่อน','warn');
     const { error }=await sb.from(this.TABLE).upsert({
@@ -3691,13 +3846,14 @@ const BranchSales = {
     U.toast(`ส่งยอดขายสาขา ${branch} เดือน ${this.thMonth(month)} แล้ว`,'ok');
     U.$('bs_file').value=''; this.parsed=null; U.$('bs_sendBtn').disabled=true;
     U.$('bs_preview').innerHTML='<p class="hint">✅ ส่งเรียบร้อย</p>';
-    if (IS_ADMIN && U.$('bs_adminMonth').value===month) this.loadAdmin();
-    if (IS_ADMIN) U.$('bs_chartBranch').value=branch; U.$('bs_chartYear').value=month.slice(0,4); this.loadChart();
+    if (IS_ADMIN && App.month===month) this.loadAdmin();
+    if (IS_ADMIN) U.$('bs_chartBranch').value=branch; this.syncChartYear(); this.loadChart();
   },
   async loadAdmin(){
     if (!IS_ADMIN) return;
-    const month=U.$('bs_adminMonth').value; U.$('bs_adminDetail').innerHTML='';
+    const month=App.month; U.$('bs_adminDetail').innerHTML='';
     const { data, error }=await sb.from(this.TABLE).select('*').eq('month',month);
+    if (App.month!==month) return; // เปลี่ยนเดือนระหว่างโหลด
     if (error){ U.$('bs_adminRows').innerHTML=`<tr><td colspan="8" class="hint">โหลดไม่สำเร็จ: ${error.message}</td></tr>`; return; }
     this.rows=data||[];
     const by=Object.fromEntries(this.rows.map(r=>[String(r.branch),r]));
@@ -3707,21 +3863,16 @@ const BranchSales = {
       if (!r) return `<tr><td>สาขา ${b}</td><td colspan="7" class="hint">ยังไม่ส่ง</td></tr>`;
       tot.s+=+r.total_sales; tot.c+=+r.total_cases; tot.n++;
       return `<tr><td>สาขา ${b}</td><td>${r.day_count}</td><td>${this.fmt(r.avg_sales,2)}</td><td>${this.fmt(r.avg_cases,1)}</td><td>${+r.total_cases?this.fmt(r.total_sales/r.total_cases,2):'-'}</td><td>${Notes.esc(r.uploader_name||'-')}</td>
-        <td>${new Date(r.uploaded_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td>
+        <td>${U.dateTimeCE(r.uploaded_at)}</td>
         <td><button class="btn small secondary" data-bs-view="${b}">ดูรายวัน</button></td></tr>`;
     }).join('');
     U.$('bs_adminRows').innerHTML=body+`<tr style="font-weight:700"><td>รวม ${tot.n}/${CONFIG.BRANCHES.length} สาขา${tot.c?` · ยอดขาย/บิลรวม ${this.fmt(tot.s/tot.c,2)}`:''}</td><td colspan="7"></td></tr>`;
   },
   bind(){
-    const now=new Date(); const cur=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const prev=new Date(now.getFullYear(),now.getMonth()-1,1); const pm=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}`;
     U.$('bs_branch').innerHTML='<option value="">-- เลือกสาขา --</option>'+CONFIG.BRANCHES.map(b=>`<option value="${b}">สาขา ${b}</option>`).join('');
-    U.$('bs_month').value=pm; U.$('bs_adminMonth').value=pm; void cur;
     U.$('bs_file').onchange=()=>this.readFile();
-    U.$('bs_month').onchange=()=>this.readFile();
     U.$('bs_branch').onchange=()=>this.readFile();
     U.$('bs_sendBtn').onclick=()=>this.send();
-    U.$('bs_adminMonth').onchange=()=>this.loadAdmin();
     U.$('bs_reloadBtn').onclick=()=>this.loadAdmin();
     this.bindChart();
     U.$('bs_adminRows').addEventListener('click',e=>{
@@ -3731,6 +3882,19 @@ const BranchSales = {
     });
   },
   ensureLoaded(){ if (IS_ADMIN) this.loadAdmin(); this.loadChart(); },
+  /** ปีของกราฟตามปีของเดือนที่เลือก (เพิ่มตัวเลือกปีให้ถ้ายังไม่มี) */
+  syncChartYear(){
+    const sel=U.$('bs_chartYear'), y=App.month.slice(0,4);
+    if (![...sel.options].some(o=>o.value===y)) sel.insertAdjacentHTML('afterbegin',`<option value="${y}">${y}</option>`);
+    sel.value=y;
+  },
+  monthChanged(){
+    this.parsed=null; U.$('bs_sendBtn').disabled=true; U.$('bs_preview').innerHTML='';
+    this.rows=[]; U.$('bs_adminRows').innerHTML=''; U.$('bs_adminDetail').innerHTML='';
+    if (U.$('bs_chartYear').value!=='all') this.syncChartYear();
+    if (U.$('bs_file').files[0]) this.readFile();
+    if (App.tab==='bsales') this.ensureLoaded();
+  },
 
   /* ---- กราฟเส้นทั้งปี: จุดละ 1 เดือน = ค่าเฉลี่ยของเดือนนั้น, เลือกปี ค.ศ. ----
    * เภสัชกรเห็นเฉพาะข้อมูลที่ตัวเองส่ง (RLS), แอดมินเลือกได้ทุกสาขา */
@@ -3824,7 +3988,7 @@ const BranchSales = {
     U.$('bs_chartBranch').innerHTML='<option value="">-- เลือกสาขา --</option>'+opts;
     const yNow=new Date().getFullYear();   // ปี ค.ศ.
     U.$('bs_chartYear').innerHTML=[0,1,2,3].map(k=>`<option value="${yNow-k}">${yNow-k}</option>`).join('')+'<option value="all">ทุกปี (เทียบ)</option>';
-    U.$('bs_chartYear').value=U.$('bs_month').value.slice(0,4)||yNow;
+    this.syncChartYear();
     U.$('bs_chartBranch').onchange=()=>this.loadChart();
     U.$('bs_chartYear').onchange=()=>this.loadChart();
     U.$('bs_chartMetric').onchange=()=>this.drawChart();
@@ -3832,7 +3996,7 @@ const BranchSales = {
     U.$('bs_branch').addEventListener('change',()=>{ if (IS_ADMIN && U.$('bs_branch').value){ U.$('bs_chartBranch').value=U.$('bs_branch').value; this.loadChart(); } });
     // แอดมิน: กด "ดูรายวัน" -> กราฟของสาขานั้นด้วย
     U.$('bs_adminRows').addEventListener('click',e=>{ const b=e.target.closest('[data-bs-view]'); if (!b) return;
-      U.$('bs_chartBranch').value=b.dataset.bsView; U.$('bs_chartYear').value=U.$('bs_adminMonth').value.slice(0,4); this.loadChart(); });
+      U.$('bs_chartBranch').value=b.dataset.bsView; this.syncChartYear(); this.loadChart(); });
   }
 };
 
